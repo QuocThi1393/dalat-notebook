@@ -3,7 +3,7 @@ name: Sync Dalat Places from Google Maps
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 2 * * 0' # Tự chạy mỗi sáng Chủ Nhật (09:00 giờ VN)
+    - cron: '0 22 * * *' # Tự chạy mỗi ngày lúc 05:00 giờ VN
 
 permissions:
   contents: write

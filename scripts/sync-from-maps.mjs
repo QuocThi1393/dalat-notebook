@@ -36,34 +36,25 @@ async function run() {
   for (const p of existing.places) {
     existingByKey.set(`${p.rawName || p.name}|${p.lat.toFixed(4)}|${p.lng.toFixed(4)}`, p);
     existingByKey.set(p.name.toLowerCase(), p);
+    if (p.cid) existingByKey.set(p.cid, p);
   }
 
   console.log('Resolving shared list:', SOURCE_URL);
   const res = await fetch(SOURCE_URL, { headers: HEADERS, redirect: 'follow' });
   const html = await res.text();
 
-  // Extract list ID from redirected URL (e.g., !2s<LIST_ID>!3e2)
-  const listIdMatch = res.url.match(/!2s([A-Za-z0-9_-]{15,})!3e2/) || html.match(/entitylist\/getlist[^"']+pb=([^"'&]+)/);
-  if (!listIdMatch) {
-    console.log('Could not extract entitylist token automatically (page may require JS). Keeping existing data and updating timestamp.');
-    existing.meta.lastCheckedAt = new Date().toISOString();
-    fs.writeFileSync(DATA_PATH, JSON.stringify(existing, null, 2));
-    return;
-  }
+  // Mã danh sách nằm trong địa chỉ sau khi chuyển hướng (…!2s<MÃ>!3e2…)
+  const listId = res.url.match(/!2s([A-Za-z0-9_-]{15,})!3e/)?.[1];
+  if (!listId) throw new Error(`Không tìm thấy mã danh sách trong ${res.url}`);
 
-  const listId = listIdMatch[1];
-  const apiUrl = `https://www.google.com/maps/preview/entitylist/getlist?authuser=0&hl=vi&gl=vn&pb=!1m2!1s${encodeURIComponent(listId)}!2e2!2m2!1i500!2i0!4b1!16b1`;
+  // Địa chỉ không chính thức của Google Maps, có thể đổi bất cứ lúc nào.
+  // Nếu lỗi thì dừng hẳn để GitHub Actions báo đỏ, không ghi đè dữ liệu cũ.
+  const apiUrl = `https://www.google.com/maps/preview/entitylist/getlist?authuser=0&hl=vi&gl=vn&pb=!1m4!1s${listId}!2e1!3m1!1e1!2e2!3e2!4i500!16b1`;
   const listRes = await fetch(apiUrl, { headers: HEADERS });
-  const rawText = await listRes.text();
-  if (!rawText.includes('[[')) {
-    console.log('Entitylist response was not JSON (status', listRes.status, '). Keeping existing data.');
-    existing.meta.lastCheckedAt = new Date().toISOString();
-    fs.writeFileSync(DATA_PATH, JSON.stringify(existing, null, 2));
-    return;
-  }
-
-  const parsed = JSON.parse(rawText.replace(/^\)\]\}'\s*/, ''));
-  const items = parsed?.[0]?.[8] || [];
+  if (!listRes.ok) throw new Error(`Google Maps trả lỗi ${listRes.status} khi đọc danh sách`);
+  const parsed = JSON.parse((await listRes.text()).replace(/^\)\]\}'\s*/, ''));
+  const items = parsed?.[0]?.[8];
+  if (!Array.isArray(items) || !items.length) throw new Error('Google Maps trả về danh sách trống hoặc sai định dạng');
   console.log('Fetched total items from Google Maps:', items.length);
 
   let added = 0;
@@ -78,8 +69,12 @@ async function run() {
     const note = it[3] || '';
     if (!lat || !lng || !name || !isInDalatBox(lat, lng)) continue;
 
+    // Mã riêng của quán trên Google Maps, dùng cho nút "Google Maps" và để không thêm trùng khi quán đổi tên
+    const ftid = it[1]?.[6];
+    const cid = Array.isArray(ftid) && ftid[1] ? BigInt.asUintN(64, BigInt(ftid[1])).toString() : '';
+
     const key = `${name}|${lat.toFixed(4)}|${lng.toFixed(4)}`;
-    const found = existingByKey.get(key) || existingByKey.get(name.toLowerCase());
+    const found = (cid && existingByKey.get(cid)) || existingByKey.get(key) || existingByKey.get(name.toLowerCase());
     if (found) {
       if (note && !found.originalNote) found.originalNote = note;
       continue;
@@ -103,10 +98,10 @@ async function run() {
       status: 'active',
       closedReason: '',
       alwaysOpen: cat === 'stay',
-      open: cat === 'stay' ? null : '07:30',
-      close: cat === 'stay' ? null : '21:30',
+      open: null,
+      close: null,
       closedDays: [],
-      hoursText: cat === 'stay' ? 'Nhận phòng 14:00' : '07:30 – 21:30',
+      hoursText: cat === 'stay' ? 'Nhận phòng 14:00' : 'Chưa rõ giờ',
       tags: nearbyArea ? ['nearby'] : [],
       summary: {
         pros: note ? `Điểm mới đồng bộ từ Google Maps kèm ghi chú của bạn.` : `Địa điểm mới được thêm từ danh sách Google Maps Want to go.`,
@@ -114,8 +109,10 @@ async function run() {
       },
       originalNote: note,
       img: '',
-      mapsUrl: `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`
+      mapsUrl: `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`,
+      ...(cid && { cid })
     });
+    console.log('Thêm:', name);
     added++;
   }
 

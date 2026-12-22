@@ -637,6 +637,15 @@
       return `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
     }
 
+    // Nút "Google Maps": mở trang của quán (ảnh, đánh giá, giờ mở cửa).
+    // cid là mã riêng của quán trên Google Maps; quán chưa có cid thì tìm theo tên.
+    function getPlacePageUrl(p) {
+      if (p.cid) return `https://www.google.com/maps?cid=${p.cid}`;
+      if (p.id.startsWith('custom-')) return p.mapsUrl;
+      const query = /^\d+°/.test(p.rawName || '') ? `${p.lat},${p.lng}` : `${p.rawName || p.name} Đà Lạt`;
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
+    }
+
     function getDistanceKm(p) {
       if (!ui.userPos) return null;
       if (!hasCoords(p)) return null;
@@ -1183,11 +1192,20 @@
               </div>
             ` : ''}
 
-            <p class="text-xs flex items-center gap-1.5" style="color: var(--ink-secondary);">
+            <div class="flex items-center justify-between gap-2">
+            <p class="min-w-0 text-xs flex items-center gap-1.5" style="color: var(--ink-secondary);">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
               <span class="truncate">${escapeHtml(p.area)}</span>
               ${compact && distKm !== null ? `<span class="font-bold shrink-0" style="color: var(--pine-deep);">· ${distKm.toFixed(1)} km</span>` : ''}
             </p>
+              <a href="${escapeHtml(getPlacePageUrl(p))}" target="_blank" rel="noopener noreferrer"
+                aria-label="Xem ${escapeHtml(p.name)} trên Google Maps"
+                class="chip-btn shrink-0 px-2.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1 no-underline"
+                style="background-color: var(--surface-card); border-color: var(--border-warm); color: var(--pine-deep);">
+                <span>Google Maps</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+              </a>
+            </div>
 
             ${!compact ? `
               <div class="rounded-xl p-2.5 text-xs space-y-1" style="background-color: var(--bg-paper);">
@@ -1377,7 +1395,10 @@
                       <div class="font-bold truncate">${escapeHtml(p.name)}</div>
                       <div style="color: var(--ink-secondary);">${cat.label} · ${escapeHtml(p.area)}</div>
                     </div>
-                    <a href="${escapeHtml(getDirectionsUrl(p))}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold no-underline" style="background-color: var(--pine-soft); color: var(--pine-deep);">Đi</a>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <a href="${escapeHtml(getPlacePageUrl(p))}" target="_blank" rel="noopener noreferrer" aria-label="Xem ${escapeHtml(p.name)} trên Google Maps" class="shrink-0 px-2.5 py-1 rounded-lg border text-[11px] font-semibold no-underline" style="border-color: var(--border-warm); color: var(--pine-deep);">Google Maps</a>
+                      <a href="${escapeHtml(getDirectionsUrl(p))}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold no-underline" style="background-color: var(--pine-soft); color: var(--pine-deep);">Đi</a>
+                    </div>
                   </div>
                   <div class="flex items-center gap-2">
                     <div class="relative flex-1">

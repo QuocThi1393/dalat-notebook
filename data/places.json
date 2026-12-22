@@ -3,10 +3,10 @@
     "title": "Đà Lạt Notebook",
     "sourceUrl": "https://maps.app.goo.gl/pYQRpzhp3ZhPBeAY8",
     "totalRawList": 239,
-    "dalatTotal": 114,
-    "activeCount": 99,
+    "dalatTotal": 115,
+    "activeCount": 100,
     "closedCount": 15,
-    "updatedAt": "2026-12-22T06:43:19.685Z",
+    "updatedAt": "2026-12-22T06:43:40.571Z",
     "lastCheckedAt": "2026-12-22T04:31:55.184Z"
   },
   "places": [
@@ -3780,6 +3780,37 @@
       "mapsUrl": "https://www.google.com/maps/search/?api=1&query=11.972596699999999,108.41918489999999",
       "cid": "4703368360222446601",
       "addedAt": "2022-11-23T09:56:31.000Z"
+    },
+    {
+      "id": "p-222",
+      "num": 222,
+      "name": "The Cloud Forest - Đà Lạt",
+      "rawName": "The Cloud Forest - Đà Lạt",
+      "category": "other",
+      "googleCategory": "",
+      "lat": 11.978588,
+      "lng": 108.458232,
+      "area": "TP. Đà Lạt",
+      "nearbyArea": false,
+      "rating": null,
+      "reviews": 0,
+      "status": "active",
+      "closedReason": "",
+      "alwaysOpen": false,
+      "open": null,
+      "close": null,
+      "closedDays": [],
+      "hoursText": "Chưa rõ giờ",
+      "tags": [],
+      "summary": {
+        "pros": "Địa điểm mới bạn vừa lưu trên Google Maps.",
+        "tip": "Bấm Google Maps để xem giờ mở cửa và đánh giá."
+      },
+      "originalNote": "",
+      "img": "",
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=11.978588,108.458232",
+      "addedAt": "2026-12-22T06:41:19.000Z",
+      "cid": "11903401323082209375"
     }
   ]
 }

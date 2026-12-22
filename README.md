@@ -1,0 +1,19 @@
+# Đà Lạt Notebook — Sổ Tay Du Lịch Cá Nhân
+
+Ứng dụng web tĩnh (PWA) ưu tiên giao diện điện thoại, tổng hợp các địa điểm tại **TP. Đà Lạt & cung đường lân cận** từ danh sách Google Maps `Want to go` của bạn.
+
+## Tính năng chính
+- **114 địa điểm Đà Lạt & lân cận** được lọc từ danh sách 239 điểm gốc: **99 điểm đang hoạt động** (30 Lưu trú, 35 Quán ăn, 19 Cà phê, 12 Tham quan, 3 Khác) và **15 điểm đã đóng cửa / tạm ngưng** được tách vào mục ẩn.
+- **Trạng thái giờ mở cửa real-time (giờ Đà Lạt UTC+7):** Tự động tính `Đang mở`, `Chưa tới giờ`, `Hết giờ` hoặc `Nghỉ hôm nay`.
+- **Tóm tắt đánh giá nổi bật + Ghi chú cá nhân + Chấm điểm riêng.**
+- **Định vị GPS "Gần tôi"**: Sắp xếp các địa điểm theo khoảng cách km thực tế và mở chỉ đường 1 chạm sang Google Maps.
+- **Bản đồ tương tác Leaflet + OpenStreetMap (0đ)** phân màu theo 5 nhóm.
+- **Lịch trình chuyến đi:** Nhập Ngày đến – Ngày về để tự chia ngày, gán điểm từ `+ Ngày`, hỗ trợ `Đổi ngày` và nhấn giữ 2 giây `Xóa`.
+- **Thêm điểm mới:** Hỗ trợ thêm nóng trực tiếp trên điện thoại hoặc lưu vào Google Maps rồi đồng bộ qua GitHub Actions miễn phí.
+
+## Cách đưa lên GitHub Pages miễn phí (0đ)
+1. Tạo 1 repository mới trên GitHub (ví dụ `dalat-notebook`).
+2. Upload toàn bộ thư mục dự án (trừ thư mục `_refs/` nếu có) lên nhánh `main`.
+3. Vào **Settings → Pages → Build and deployment**: chọn **Deploy from a branch** → nhánh `main` / `/ (root)` → Save.
+4. Mở link `https://<username>.github.io/dalat-notebook` trên Safari (iPhone) hoặc Chrome (Android) → chọn **"Thêm vào màn hình chính"** để dùng như app.
+5. (Tuỳ chọn) Vào tab **Actions** bật workflow `Sync Dalat Places from Google Maps` để đồng bộ định kỳ hoặc kích hoạt ngay từ nút **Cập nhật** trong app.

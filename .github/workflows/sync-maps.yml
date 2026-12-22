@@ -1,0 +1,31 @@
+name: Sync Dalat Places from Google Maps
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 2 * * 0' # Tự chạy mỗi sáng Chủ Nhật (09:00 giờ VN)
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run sync script
+        run: node scripts/sync-from-maps.mjs
+
+      - name: Commit updated places.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/places.json
+          git diff --staged --quiet || (git commit -m "chore: sync Dalat places from Google Maps" && git push)

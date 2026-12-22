@@ -1,0 +1,18 @@
+{
+  "name": "Đà Lạt Notebook — Sổ Tay Du Lịch Cá Nhân",
+  "short_name": "Đà Lạt Note",
+  "description": "Tổng hợp địa điểm Đà Lạt & lân cận từ Google Maps, lọc giờ mở cửa, tóm tắt đánh giá, GPS Gần tôi và lịch trình cá nhân.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FAF7F0",
+  "theme_color": "#133C2E",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

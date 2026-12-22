@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#133C2E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Đà Lạt Notebook — Sổ Tay Du Lịch</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <style>
+    :root {
+      --bg-desk: #E5E0D5;
+      --bg-paper: #FAF7F0;
+      --surface-card: #FFFFFF;
+      --surface-tinted: #F3EFE4;
+      --border-warm: #E2DAC7;
+      --ink-primary: #17231D;
+      --ink-secondary: #495850;
+      --pine-deep: #133C2E;
+      --pine-mid: #1F5744;
+      --pine-soft: #E4F0EA;
+      --marigold: #B86B00;
+      --marigold-soft: #FEF4DB;
+      --terracotta: #B84227;
+      --terracotta-soft: #FDECE7;
+      --closed-muted: #5A605D;
+      --closed-soft: #ECECE8;
+      --danger: #B91C1C;
+      --danger-soft: #FEE2E2;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: var(--bg-desk);
+      color: var(--ink-primary);
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .font-journal {
+      font-family: 'Lora', 'Times New Roman', serif;
+    }
+
+    /* Hide scrollbars cleanly while keeping smooth touch/wheel scrolling */
+    .no-scrollbar::-webkit-scrollbar { display: none; width: 0; height: 0; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .phone-shell {
+      width: 100%;
+      max-width: 440px;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0 auto;
+      background-color: var(--bg-paper);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    @media (min-width: 540px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
+      }
+      .phone-shell {
+        height: min(880px, calc(100vh - 24px));
+        border: 1px solid #CFC6B2;
+        border-radius: 30px;
+        box-shadow: 0 24px 60px rgba(19, 60, 46, 0.18);
+      }
+    }
+
+    .tap-btn {
+      min-height: 44px;
+      min-width: 44px;
+      transition: opacity 120ms ease, background-color 120ms ease;
+    }
+    .tap-btn:active { opacity: 0.78; }
+
+    .chip-btn {
+      min-height: 38px;
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+
+    .card-elevated {
+      background-color: var(--surface-card);
+      border: 1px solid var(--border-warm);
+      box-shadow: 0 4px 14px rgba(19, 60, 46, 0.05);
+    }
+
+    .hold-del-btn {
+      position: relative;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    .hold-del-fill {
+      position: absolute;
+      inset: 0;
+      width: 0%;
+      background-color: rgba(185, 28, 28, 0.24);
+      pointer-events: none;
+    }
+
+    #leaflet-map {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-shell">
+    <!-- PINNED TOP HEADER -->
+    <header class="shrink-0 z-30 shadow-sm" style="background-color: var(--bg-paper); border-bottom: 1px solid var(--border-warm);">
+      <div class="px-4 pt-3 pb-3 text-white" style="background: linear-gradient(135deg, #133C2E 0%, #1F5744 100%);">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-white/15 shrink-0" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              </span>
+              <h1 class="font-journal text-lg font-bold tracking-tight truncate">Đà Lạt Notebook</h1>
+            </div>
+            <p id="header-meta" class="text-[11px] text-white/80 mt-0.5 truncate">Đang tải dữ liệu Đà Lạt...</p>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btn-nearby" type="button" onclick="toggleNearby()" aria-pressed="false"
+              class="tap-btn inline-flex items-center gap-1 px-2.5 rounded-xl text-xs font-semibold border border-white/25 bg-white/10 text-white">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+              <span>Gần tôi</span>
+            </button>
+            <button type="button" onclick="openAddPlaceModal()" aria-label="Thêm địa điểm mới"
+              class="tap-btn inline-flex items-center justify-center w-11 rounded-xl border border-white/25 bg-white/10 text-white">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            </button>
+            <button id="btn-sync" type="button" onclick="handleSync()" aria-label="Cập nhật dữ liệu mới nhất"
+              class="tap-btn inline-flex items-center justify-center w-11 rounded-xl text-xs font-semibold"
+              style="background-color: #E8A838; color: #17231D;">
+              <svg id="sync-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pinned Search + Tabs + Sub-tags (Explore only) -->
+      <div id="explore-controls" class="px-4 pt-2.5 pb-2 space-y-2">
+        <div class="relative flex items-center">
+          <svg class="absolute left-3 pointer-events-none" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#495850" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="search-input" type="search" oninput="render()" placeholder="Tìm quán, món ăn, khu vực, ghi chú..."
+            aria-label="Tìm kiếm địa điểm"
+            class="w-full h-10 pl-9 pr-3 rounded-xl border text-sm focus:outline-none"
+            style="background-color: var(--surface-card); border-color: var(--border-warm); color: var(--ink-primary);" />
+        </div>
+
+        <div id="category-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="tablist" aria-label="Phân loại địa điểm"></div>
+
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <button type="button" onclick="toggleQuickFilter('openNow')" data-qfilter="openNow"
+            class="chip-btn shrink-0 px-3 rounded-full border text-xs font-medium"
+            style="background-color: var(--surface-card); border-color: var(--border-warm); color: var(--ink-secondary);">
+            Đang mở cửa
+          </button>
+          <button type="button" onclick="toggleQuickFilter('wishlist')" data-qfilter="wishlist"
+            class="chip-btn shrink-0 px-3 rounded-full border text-xs font-medium"
+            style="background-color: var(--surface-card); border-color: var(--border-warm); color: var(--ink-secondary);">
+            Chưa đi
+          </button>
+          <button type="button" onclick="toggleQuickFilter('mustgo')" data-qfilter="mustgo"
+            class="chip-btn shrink-0 px-3 rounded-full border text-xs font-medium"
+            style="background-color: var(--surface-card); border-color: var(--border-warm); color: var(--ink-secondary);">
+            Yêu thích
+          </button>
+          <button type="button" onclick="toggleQuickFilter('visited')" data-qfilter="visited"
+            class="chip-btn shrink-0 px-3 rounded-full border text-xs font-medium"
+            style="background-color: var(--surface-card); border-color: var(--border-warm); color: var(--ink-secondary);">
+            Đã đi
+          </button>
+          <button type="button" onclick="toggleQuickFilter('nearbyArea')" data-qfilter="nearbyArea"
+            class="chip-btn shrink-0 px-3 rounded-full border text-xs font-medium"
+            style="background-color: var(--surface-card); border-color: var(--border-warm); color: var(--ink-secondary);">
+            Cung đường lân cận
+          </button>
+          <button type="button" onclick="toggleQuickFilter('view')" data-qfilter="view"
+            class="chip-btn shrink-0 px-3 rounded-full border text-xs font-medium"
+            style="background-color: var(--surface-card); border-color: var(--border-warm); color: var(--ink-secondary);">
+            View đẹp / Săn mây
+          </button>
+          <button type="button" onclick="toggleQuickFilter('sang')" data-qfilter="sang"
+            class="chip-btn shrink-0 px-3 rounded-full border text-xs font-medium"
+            style="background-color: var(--surface-card); border-color: var(--border-warm); color: var(--ink-secondary);">
+            Ăn sáng / Sớm
+          </button>
+          <button type="button" onclick="toggleQuickFilter('toi')" data-qfilter="toi"
+            class="chip-btn shrink-0 px-3 rounded-full border text-xs font-medium"
+            style="background-color: var(--surface-card); border-color: var(--border-warm); color: var(--ink-secondary);">
+            Ăn tối / Khuya
+          </button>
+          <button type="button" onclick="toggleQuickFilter('highRated')" data-qfilter="highRated"
+            class="chip-btn shrink-0 px-3 rounded-full border text-xs font-medium"
+            style="background-color: var(--surface-card); border-color: var(--border-warm); color: var(--ink-secondary);">
+            4.7★ trở lên
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Toast -->
+    <div id="toast" class="hidden absolute top-20 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-xl shadow-lg text-xs font-medium w-[86%] max-w-[360px] text-center"
+      style="background-color: var(--ink-primary); color: #FFFFFF;" role="status" aria-live="polite"></div>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-1 flex flex-col overflow-hidden min-h-0">
+      <!-- VIEW 1: EXPLORE (Scrollable without visible scrollbar) -->
+      <section id="view-explore" class="flex-1 overflow-y-auto no-scrollbar px-4 py-3 space-y-3" aria-label="Danh sách địa điểm">
+        <div class="flex items-center justify-between text-xs" style="color: var(--ink-secondary);">
+          <span id="result-count">Đang tải...</span>
+          <button type="button" onclick="openClosedSection()" class="inline-flex items-center gap-1 font-semibold underline underline-offset-2 py-1" style="color: var(--terracotta);">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
+            <span id="closed-count-link">Đã đóng cửa (0)</span>
+          </button>
+        </div>
+        <div id="places-list" class="space-y-3.5 pb-4"></div>
+      </section>
+
+      <!-- VIEW 2: MAP (Real Leaflet + OpenStreetMap) -->
+      <section id="view-map" class="hidden flex-1 flex flex-col overflow-hidden p-3 space-y-2.5" aria-label="Bản đồ khu vực">
+        <div class="card-elevated rounded-2xl overflow-hidden flex-1 flex flex-col min-h-0">
+          <div class="px-3 py-2 border-b flex items-center justify-between gap-2 shrink-0" style="border-color: var(--border-warm);">
+            <div class="min-w-0">
+              <h2 class="font-journal text-sm font-bold truncate">Bản đồ Đà Lạt &amp; lân cận</h2>
+              <p class="text-[11px] truncate" style="color: var(--ink-secondary);">Chạm vào ghim màu để xem thông tin</p>
+            </div>
+            <button type="button" onclick="centerMapToUser()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold shrink-0" style="background-color: var(--pine-soft); color: var(--pine-deep);">
+              Vị trí tôi
+            </button>
+          </div>
+          <div class="relative flex-1 min-h-[220px]">
+            <div id="leaflet-map"></div>
+          </div>
+          <div class="px-3 py-2 flex flex-wrap gap-2 text-[11px] shrink-0 border-t" style="background-color: var(--surface-tinted); border-color: var(--border-warm);">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full" style="background:#133C2E;"></span>Lưu trú</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full" style="background:#B84227;"></span>Quán ăn</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full" style="background:#74451F;"></span>Cà phê</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full" style="background:#1E5F74;"></span>Tham quan</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full" style="background:#5E426D;"></span>Khác</span>
+          </div>
+        </div>
+        <div id="map-selected-card" class="shrink-0"></div>
+      </section>
+
+      <!-- VIEW 3: TRIP PLANNER (Pinned Top Card + Scrollable Days) -->
+      <section id="view-trip" class="hidden flex-1 flex flex-col overflow-hidden min-h-0" aria-label="Lịch trình Đà Lạt">
+        <!-- PINNED "Chuyến đi Đà Lạt" card -->
+        <div class="shrink-0 px-4 pt-3 pb-2" style="background-color: var(--bg-paper); border-bottom: 1px solid var(--border-warm);">
+          <div class="card-elevated rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="font-journal text-base font-bold">Chuyến đi Đà Lạt</h2>
+                <p id="trip-duration-label" class="text-xs font-semibold" style="color: var(--pine-deep);">5 ngày · 4 đêm</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold" style="background-color: var(--marigold-soft); color: var(--marigold);">Liên kết thẻ quán</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block text-xs">
+                <span class="font-semibold block mb-1" style="color: var(--ink-secondary);">Ngày đến</span>
+                <input id="trip-start" type="date" onchange="updateTripDates()"
+                  class="w-full h-10 px-2.5 rounded-xl border text-xs font-semibold"
+                  style="background-color: var(--bg-paper); border-color: var(--border-warm); color: var(--ink-primary);" />
+              </label>
+              <label class="block text-xs">
+                <span class="font-semibold block mb-1" style="color: var(--ink-secondary);">Ngày về</span>
+                <input id="trip-end" type="date" onchange="updateTripDates()"
+                  class="w-full h-10 px-2.5 rounded-xl border text-xs font-semibold"
+                  style="background-color: var(--bg-paper); border-color: var(--border-warm); color: var(--ink-primary);" />
+              </label>
+            </div>
+          </div>
+        </div>
+        <!-- SCROLLABLE DAYS LIST (Hidden scrollbar) -->
+        <div id="trip-days" class="flex-1 overflow-y-auto no-scrollbar px-4 py-3 space-y-3"></div>
+      </section>
+
+      <!-- VIEW 4: NOTEBOOK & CLOSED ARCHIVE -->
+      <section id="view-notebook" class="hidden flex-1 overflow-y-auto no-scrollbar px-4 py-3 space-y-3" aria-label="Sổ tay cá nhân">
+        <div class="card-elevated rounded-2xl p-4 space-y-3">
+          <h2 class="font-journal text-base font-bold">Sổ tay Đà Lạt của bạn</h2>
+          <div id="notebook-stats" class="grid grid-cols-3 gap-2 text-center"></div>
+          <div class="pt-2 border-t grid grid-cols-2 gap-2" style="border-color: var(--border-warm);">
+            <button type="button" onclick="exportBackup()"
+              class="tap-btn rounded-xl border text-xs font-semibold px-3"
+              style="background-color: var(--surface-tinted); border-color: var(--border-warm); color: var(--ink-primary);">
+              Xuất JSON sao lưu
+            </button>
+            <label class="tap-btn rounded-xl border text-xs font-semibold px-3 inline-flex items-center justify-center cursor-pointer"
+              style="background-color: var(--surface-tinted); border-color: var(--border-warm); color: var(--ink-primary);">
+              <span>Nhập JSON khôi phục</span>
+              <input type="file" accept=".json,application/json" class="hidden" onchange="importBackup(event)" />
+            </label>
+          </div>
+        </div>
+
+        <!-- GitHub Sync Config (0đ Phương án A) -->
+        <div class="card-elevated rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="font-journal text-sm font-bold">Đồng bộ từ Google Maps (0đ)</h3>
+              <p class="text-xs" style="color: var(--ink-secondary);">Chạy GitHub Actions để kéo quán mới lưu từ link Want to go.</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 gap-2">
+            <input id="gh-repo" type="text" placeholder="username/dalat-notebook (tùy chọn)"
+              class="w-full h-10 px-3 rounded-xl border text-xs"
+              style="background-color: var(--bg-paper); border-color: var(--border-warm);" />
+            <input id="gh-token" type="password" placeholder="GitHub Fine-grained Token (chỉ quyền Actions:write)"
+              class="w-full h-10 px-3 rounded-xl border text-xs"
+              style="background-color: var(--bg-paper); border-color: var(--border-warm);" />
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="saveSyncConfig()" class="tap-btn flex-1 rounded-xl border text-xs font-semibold px-3"
+              style="background-color: var(--surface-tinted); border-color: var(--border-warm);">
+              Lưu cấu hình
+            </button>
+            <button type="button" onclick="handleSync()" class="tap-btn flex-1 rounded-xl text-xs font-semibold px-3"
+              style="background-color: var(--pine-deep); color: #FFFFFF;">
+              Cập nhật ngay
+            </button>
+          </div>
+        </div>
+
+        <!-- Hidden Archived Closed Places -->
+        <div id="closed-archive-box" class="card-elevated rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-journal text-sm font-bold">Lưu trữ: Đã đóng cửa / Tạm ngưng</h3>
+              <p class="text-xs" style="color: var(--ink-secondary);">Tự tách khỏi danh sách chính để bạn không đi nhầm.</p>
+            </div>
+            <span id="closed-badge-count" class="px-2.5 py-0.5 rounded-full text-xs font-semibold" style="background-color: var(--closed-soft); color: var(--closed-muted);">0</span>
+          </div>
+          <div id="closed-list" class="space-y-2 pt-1"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- PINNED BOTTOM NAVIGATION -->
+    <nav class="shrink-0 z-30 border-t px-2 py-1.5 grid grid-cols-4 gap-1"
+      style="background-color: #FFFFFF; border-color: var(--border-warm);" aria-label="Điều hướng chính">
+      <button type="button" onclick="switchTab('explore')" data-nav="explore"
+        class="tap-btn flex flex-col items-center justify-center rounded-xl text-[11px] font-semibold">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+        <span class="mt-0.5">Khám phá</span>
+      </button>
+      <button type="button" onclick="switchTab('map')" data-nav="map"
+        class="tap-btn flex flex-col items-center justify-center rounded-xl text-[11px] font-medium">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
+        <span class="mt-0.5">Bản đồ</span>
+      </button>
+      <button type="button" onclick="switchTab('trip')" data-nav="trip"
+        class="tap-btn flex flex-col items-center justify-center rounded-xl text-[11px] font-medium">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+        <span class="mt-0.5">Lịch trình</span>
+      </button>
+      <button type="button" onclick="switchTab('notebook')" data-nav="notebook"
+        class="tap-btn flex flex-col items-center justify-center rounded-xl text-[11px] font-medium">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+        <span class="mt-0.5">Sổ tay</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Note Edit Modal -->
+  <div id="note-modal" onclick="if(event.target===this)closeNoteModal()" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3" style="background-color: rgba(23, 35, 29, 0.5);" role="dialog" aria-modal="true" aria-labelledby="note-modal-title">
+    <div class="w-full max-w-[400px] rounded-2xl border p-4 space-y-3" style="background-color: var(--surface-card); border-color: var(--border-warm);">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="note-modal-title" class="font-journal text-base font-bold truncate">Ghi chú cá nhân</h3>
+        <button type="button" onclick="closeNoteModal()" aria-label="Đóng" class="tap-btn inline-flex items-center justify-center rounded-xl" style="color: var(--ink-secondary);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <textarea id="note-textarea" rows="3" class="w-full rounded-xl border p-3 text-sm focus:outline-none"
+        style="background-color: var(--bg-paper); border-color: var(--border-warm); color: var(--ink-primary);"
+        placeholder="Ghi chú món nên gọi, chỗ gửi xe, khung giờ đẹp..."></textarea>
+      <div class="flex items-center justify-between gap-2">
+        <label class="text-xs font-medium flex items-center gap-2" style="color: var(--ink-secondary);">
+          Điểm riêng:
+          <select id="my-rating-select" class="h-10 rounded-lg border px-2 text-xs font-semibold" style="background-color: var(--surface-card); border-color: var(--border-warm);">
+            <option value="">Chưa chấm</option>
+            <option value="5.0">5.0 ★ Tuyệt vời</option>
+            <option value="4.5">4.5 ★ Rất thích</option>
+            <option value="4.0">4.0 ★ Ổn</option>
+            <option value="3.0">3.0 ★ Bình thường</option>
+          </select>
+        </label>
+        <button type="button" onclick="saveNote()" class="tap-btn px-4 rounded-xl text-xs font-semibold" style="background-color: var(--pine-deep); color: #FFFFFF;">Lưu ghi chú</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add New Place Modal -->
+  <div id="add-modal" onclick="if(event.target===this)closeAddPlaceModal()" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-3" style="background-color: rgba(23, 35, 29, 0.5);" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
+    <div class="w-full max-w-[400px] rounded-2xl border p-4 space-y-2.5 max-h-[90vh] overflow-y-auto no-scrollbar" style="background-color: var(--surface-card); border-color: var(--border-warm);">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="add-modal-title" class="font-journal text-base font-bold">Thêm địa điểm mới</h3>
+        <button type="button" onclick="closeAddPlaceModal()" aria-label="Đóng" class="tap-btn inline-flex items-center justify-center rounded-xl" style="color: var(--ink-secondary);">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <input id="new-name" type="text" placeholder="Tên quán / địa điểm *" class="w-full h-10 px-3 rounded-xl border text-sm" style="background-color: var(--bg-paper); border-color: var(--border-warm);" />
+      <div class="grid grid-cols-2 gap-2">
+        <select id="new-cat" class="h-10 px-2.5 rounded-xl border text-xs font-semibold" style="background-color: var(--bg-paper); border-color: var(--border-warm);">
+          <option value="food">Quán ăn</option>
+          <option value="cafe">Cà phê</option>
+          <option value="stay">Lưu trú</option>
+          <option value="visit">Tham quan</option>
+          <option value="other">Khác</option>
+        </select>
+        <input id="new-area" type="text" placeholder="Khu vực (VD: P.4 · Đà Lạt)" class="h-10 px-3 rounded-xl border text-xs" style="background-color: var(--bg-paper); border-color: var(--border-warm);" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <input id="new-open" type="time" value="07:30" class="h-10 px-2.5 rounded-xl border text-xs" style="background-color: var(--bg-paper); border-color: var(--border-warm);" />
+        <input id="new-close" type="time" value="21:30" class="h-10 px-2.5 rounded-xl border text-xs" style="background-color: var(--bg-paper); border-color: var(--border-warm);" />
+      </div>
+      <div class="flex gap-2">
+        <input id="new-maps" type="url" placeholder="Dán link Google Maps (hoặc tọa độ)" class="flex-1 h-10 px-3 rounded-xl border text-xs" style="background-color: var(--bg-paper); border-color: var(--border-warm);" />
+        <button type="button" onclick="fillCurrentGpsForNew()" class="px-3 rounded-xl border text-xs font-semibold shrink-0" style="background-color: var(--pine-soft); border-color: var(--pine-deep); color: var(--pine-deep);">GPS tôi</button>
+      </div>
+      <textarea id="new-note" rows="2" placeholder="Ghi chú cá nhân..." class="w-full rounded-xl border p-2.5 text-xs" style="background-color: var(--bg-paper); border-color: var(--border-warm);"></textarea>
+      <button type="button" onclick="saveNewPlace()" class="tap-btn w-full rounded-xl text-xs font-semibold" style="background-color: var(--pine-deep); color: #FFFFFF;">Lưu vào sổ tay</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'dalat_notebook_user_v1';
+    const CATEGORIES = [
+      { id: 'all', label: 'Tất cả' },
+      { id: 'stay', label: 'Lưu trú' },
+      { id: 'food', label: 'Quán ăn' },
+      { id: 'cafe', label: 'Cà phê' },
+      { id: 'visit', label: 'Tham quan' },
+      { id: 'other', label: 'Khác' }
+    ];
+
+    const CAT_META = {
+      stay: { label: 'Lưu trú', color: '#133C2E', bg: '#E4F0EA' },
+      food: { label: 'Quán ăn', color: '#B84227', bg: '#FDECE7' },
+      cafe: { label: 'Cà phê', color: '#74451F', bg: '#F5ECE2' },
+      visit: { label: 'Tham quan', color: '#1E5F74', bg: '#E6F2F6' },
+      other: { label: 'Khác', color: '#5E426D', bg: '#F2ECF5' }
+    };
+
+    let baseMeta = {};
+    let basePlaces = [];
+    let userState = loadUserState();
+    let ui = {
+      activeTab: 'explore',
+      category: 'all',
+      nearby: false,
+      userPos: null,
+      quickFilters: new Set(),
+      editingId: null,
+      selectedMapId: null,
+      openDayMenuKey: null,
+      tripDays: [],
+      mapInstance: null,
+      mapMarkers: []
+    };
+
+    function loadUserState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch {}
+      return {
+        tripStart: '2027-01-01',
+        tripEnd: '2027-01-05',
+        notes: {},
+        myRatings: {},
+        visitStatus: {},
+        tripDay: {},
+        customPlaces: [],
+        ghRepo: '',
+        ghToken: ''
+      };
+    }
+
+    function persistUserState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(userState));
+      } catch {}
+    }
+
+    function getAllPlaces() {
+      return [...basePlaces, ...(userState.customPlaces || [])];
+    }
+
+    function getPlaceUserNote(p) {
+      if (userState.notes[p.id] !== undefined) return userState.notes[p.id];
+      return p.originalNote || '';
+    }
+
+    function getScenicArt(cat) {
+      if (cat === 'stay') {
+        return `<svg viewBox="0 0 400 120" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="400" height="120" fill="#184938"/><circle cx="330" cy="34" r="18" fill="#FDE68A" opacity="0.85"/>
+          <path d="M0 95 L75 45 L145 95 Z" fill="#12382B" opacity="0.6"/><path d="M240 100 L315 38 L395 100 Z" fill="#12382B" opacity="0.5"/>
+          <path d="M0 105 Q110 82 220 102 T400 95 L400 120 L0 120 Z" fill="#0F2D22"/>
+          <polygon points="155,88 195,55 235,88" fill="#E8A838"/><rect x="166" y="88" width="58" height="22" fill="#FAF7F0"/><rect x="188" y="94" width="14" height="16" fill="#74451F"/>
+        </svg>`;
+      }
+      if (cat === 'food') {
+        return `<svg viewBox="0 0 400 120" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="400" height="120" fill="#9E3620"/><circle cx="310" cy="60" r="55" fill="#FDBA74" opacity="0.15"/>
+          <ellipse cx="200" cy="84" rx="52" ry="16" fill="#FEF3C7"/><path d="M155 82 Q200 112 245 82 Z" fill="#D97706"/>
+          <path d="M180 56 Q174 42 184 30 M200 54 Q194 38 204 26 M220 56 Q214 42 224 30" stroke="#FDE68A" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.8"/>
+        </svg>`;
+      }
+      if (cat === 'cafe') {
+        return `<svg viewBox="0 0 400 120" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="400" height="120" fill="#5C3618"/><path d="M0 100 Q120 75 240 96 T400 88 L400 120 L0 120 Z" fill="#321C0D" opacity="0.55"/>
+          <rect x="172" y="54" width="52" height="38" rx="8" fill="#FAF7F0"/><path d="M224 62 Q240 62 240 73 Q240 84 224 84" stroke="#FAF7F0" stroke-width="4" fill="none"/>
+          <ellipse cx="198" cy="96" rx="38" ry="6" fill="#E2DAC7"/><path d="M188 44 Q183 32 191 22 M205 44 Q200 32 208 22" stroke="#FDE68A" stroke-width="2.2" stroke-linecap="round" fill="none" opacity="0.75"/>
+        </svg>`;
+      }
+      if (cat === 'visit') {
+        return `<svg viewBox="0 0 400 120" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <rect width="400" height="120" fill="#1E5F74"/><circle cx="90" cy="36" r="18" fill="#FDE68A" opacity="0.9"/>
+          <path d="M0 95 Q85 52 170 86 T340 72 L400 85 L400 120 L0 120 Z" fill="#184938" opacity="0.7"/>
+          <path d="M0 108 Q140 80 260 102 T400 94 L400 120 L0 120 Z" fill="#133C2E"/>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 400 120" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <rect width="400" height="120" fill="#5E426D"/><circle cx="320" cy="40" r="32" fill="#FFFFFF" opacity="0.1"/>
+        <rect x="168" y="42" width="64" height="46" rx="10" fill="#FAF7F0" opacity="0.92"/><circle cx="200" cy="65" r="10" fill="#C97A00"/>
+      </svg>`;
+    }
+
+    function getDalatNow() {
+      const now = new Date();
+      const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+      return new Date(utcMs + 7 * 3600000);
+    }
+
+    function toMinutes(hhmm) {
+      if (!hhmm) return null;
+      const [h, m] = hhmm.split(':').map(Number);
+      return h * 60 + m;
+    }
+
+    function getLiveHourStatus(p) {
+      const dt = getDalatNow();
+      const day = dt.getDay();
+      if (p.closedDays && p.closedDays.includes(day)) {
+        return { code: 'ended', label: 'Nghỉ hôm nay', bg: '#ECECE8', color: '#5A605D' };
+      }
+      if (p.alwaysOpen || !p.open || !p.close) {
+        return { code: 'open', label: p.hoursText || 'Đang mở', bg: '#E4F0EA', color: '#133C2E' };
+      }
+      const cur = dt.getHours() * 60 + dt.getMinutes();
+      const openM = toMinutes(p.open);
+      const closeM = toMinutes(p.close);
+      if (cur < openM) {
+        return { code: 'upcoming', label: `Chưa tới giờ · Mở ${p.open}`, bg: '#FEF4DB', color: '#9A5B00' };
+      }
+      if (cur <= closeM) {
+        return { code: 'open', label: `Đang mở · ${p.open}–${p.close}`, bg: '#E4F0EA', color: '#133C2E' };
+      }
+      return { code: 'ended', label: `Hết giờ · ${p.open}–${p.close}`, bg: '#ECECE8', color: '#5A605D' };
+    }
+
+    function haversineKm(lat1, lng1, lat2, lng2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLng = (lng2 - lng1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function getDistanceKm(p) {
+      if (!ui.userPos) return null;
+      return haversineKm(ui.userPos.lat, ui.userPos.lng, p.lat, p.lng);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2500);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    function computeTripDays() {
+      const startInput = document.getElementById('trip-start');
+      const endInput = document.getElementById('trip-end');
+      if (!startInput.value) startInput.value = userState.tripStart || '2027-01-01';
+      if (!endInput.value) endInput.value = userState.tripEnd || '2027-01-05';
+
+      const start = new Date(startInput.value + 'T00:00:00');
+      const end = new Date(endInput.value + 'T00:00:00');
+      let count = Math.floor((end - start) / 86400000) + 1;
+      if (isNaN(count) || count < 1) count = 1;
+      if (count > 21) count = 21;
+
+      const days = [];
+      for (let i = 0; i < count; i++) {
+        const d = new Date(start.getTime() + i * 86400000);
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        days.push({ num: i + 1, label: `Ngày ${i + 1}`, dateStr: `${dd}/${mm}` });
+      }
+      ui.tripDays = days;
+      const nights = Math.max(0, count - 1);
+      document.getElementById('trip-duration-label').textContent = `${count} ngày · ${nights} đêm`;
+    }
+
+    function updateTripDates() {
+      userState.tripStart = document.getElementById('trip-start').value;
+      userState.tripEnd = document.getElementById('trip-end').value;
+      computeTripDays();
+      Object.keys(userState.tripDay).forEach(id => {
+        if (userState.tripDay[id] > ui.tripDays.length) delete userState.tripDay[id];
+      });
+      persistUserState();
+      showToast(`Đã cập nhật lịch trình ${ui.tripDays.length} ngày`);
+      render();
+    }
+
+    function toggleNearby() {
+      if (ui.nearby) {
+        ui.nearby = false;
+        const btn = document.getElementById('btn-nearby');
+        btn.setAttribute('aria-pressed', 'false');
+        btn.style.backgroundColor = 'rgba(255,255,255,0.1)';
+        btn.style.color = '#FFFFFF';
+        render();
+        return;
+      }
+      if (!navigator.geolocation) {
+        showToast('Trình duyệt không hỗ trợ GPS.');
+        return;
+      }
+      showToast('Đang lấy định vị GPS của bạn...');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          ui.userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          ui.nearby = true;
+          const btn = document.getElementById('btn-nearby');
+          btn.setAttribute('aria-pressed', 'true');
+          btn.style.backgroundColor = '#E8A838';
+          btn.style.color = '#17231D';
+          showToast('Đã bật GPS: Sắp xếp gần bạn nhất');
+          render();
+        },
+        () => {
+          // Fallback to Ho Xuan Huong center if user declines or desktop lacks GPS, while notifying clearly
+          ui.userPos = { lat: 11.9404, lng: 108.4419 };
+          ui.nearby = true;
+          const btn = document.getElementById('btn-nearby');
+          btn.setAttribute('aria-pressed', 'true');
+          btn.style.backgroundColor = '#E8A838';
+          btn.style.color = '#17231D';
+          showToast('Không lấy được GPS — tạm tính từ trung tâm Hồ Xuân Hương');
+          render();
+        },
+        { enableHighAccuracy: true, timeout: 7000 }
+      );
+    }
+
+    async function handleSync() {
+      const icon = document.getElementById('sync-icon');
+      icon.classList.add('animate-spin');
+      try {
+        if (userState.ghRepo && userState.ghToken) {
+          const dispatchRes = await fetch(`https://api.github.com/repos/${userState.ghRepo}/actions/workflows/sync-maps.yml/dispatches`, {
+            method: 'POST',
+            headers: {
+              'Accept': 'application/vnd.github+json',
+              'Authorization': `Bearer ${userState.ghToken}`
+            },
+            body: JSON.stringify({ ref: 'main' })
+          });
+          if (dispatchRes.ok) {
+            showToast('Đã kích hoạt GitHub Actions đồng bộ từ Google Maps! Chờ ~45s rồi bấm lại.');
+          }
+        }
+        await loadPlacesData(true);
+        showToast('Đã làm mới dữ liệu & giờ mở cửa lúc ' + getDalatNow().toTimeString().slice(0, 5));
+      } catch {
+        showToast('Đang dùng dữ liệu offline trên máy.');
+      } finally {
+        icon.classList.remove('animate-spin');
+      }
+    }
+
+    function saveSyncConfig() {
+      userState.ghRepo = document.getElementById('gh-repo').value.trim();
+      userState.ghToken = document.getElementById('gh-token').value.trim();
+      persistUserState();
+      showToast('Đã lưu cấu hình đồng bộ GitHub trên máy');
+    }
+
+    function setCategory(catId) {
+      ui.category = catId;
+      ui.openDayMenuKey = null;
+      render();
+    }
+
+    function toggleQuickFilter(key) {
+      if (ui.quickFilters.has(key)) ui.quickFilters.delete(key);
+      else ui.quickFilters.add(key);
+      document.querySelectorAll('[data-qfilter]').forEach(btn => {
+        const active = ui.quickFilters.has(btn.dataset.qfilter);
+        btn.style.backgroundColor = active ? 'var(--pine-deep)' : 'var(--surface-card)';
+        btn.style.borderColor = active ? 'var(--pine-deep)' : 'var(--border-warm)';
+        btn.style.color = active ? '#FFFFFF' : 'var(--ink-secondary)';
+      });
+      render();
+    }
+
+    function cycleVisitStatus(id) {
+      const order = ['wishlist', 'mustgo', 'visited'];
+      const cur = userState.visitStatus[id] || 'wishlist';
+      const next = order[(order.indexOf(cur) + 1) % order.length];
+      userState.visitStatus[id] = next;
+      persistUserState();
+      const labels = { wishlist: 'Chưa đi', mustgo: 'Yêu thích (Must-go)', visited: 'Đã đi' };
+      const p = getAllPlaces().find(x => x.id === id);
+      showToast(`${p ? p.name : ''}: ${labels[next]}`);
+      render();
+    }
+
+    function toggleDayDropdown(menuKey, event) {
+      event.stopPropagation();
+      ui.openDayMenuKey = ui.openDayMenuKey === menuKey ? null : menuKey;
+      render();
+    }
+
+    function assignDay(id, dayNum) {
+      if (dayNum) userState.tripDay[id] = dayNum;
+      else delete userState.tripDay[id];
+      ui.openDayMenuKey = null;
+      persistUserState();
+      const p = getAllPlaces().find(x => x.id === id);
+      if (dayNum) {
+        const dObj = ui.tripDays.find(d => d.num === dayNum);
+        showToast(`Đã gán "${p?.name}" vào Ngày ${dayNum} (${dObj ? dObj.dateStr : ''})`);
+      } else {
+        showToast(`Đã gỡ "${p?.name}" khỏi lịch trình`);
+      }
+      render();
+    }
+
+    // Hold 2s to delete (button text stays simply "Xóa")
+    let holdRaf = null;
+    let holdCompleted = false;
+    function startHoldDelete(placeId, btnEl) {
+      cancelHoldDelete(false);
+      holdCompleted = false;
+      const fill = btnEl.querySelector('.hold-del-fill');
+      const label = btnEl.querySelector('.hold-del-label');
+      const start = performance.now();
+      const duration = 2000;
+
+      function tick(now) {
+        const elapsed = now - start;
+        const pct = Math.min(100, (elapsed / duration) * 100);
+        if (fill) fill.style.width = pct + '%';
+        if (label) label.textContent = `Đang xóa...`;
+        if (elapsed < duration) {
+          holdRaf = requestAnimationFrame(tick);
+        } else {
+          holdCompleted = true;
+          delete userState.tripDay[placeId];
+          persistUserState();
+          const p = getAllPlaces().find(x => x.id === placeId);
+          showToast(`Đã xóa "${p?.name}" khỏi lịch trình`);
+          cancelHoldDelete(false);
+          render();
+        }
+      }
+      holdRaf = requestAnimationFrame(tick);
+    }
+
+    function cancelHoldDelete(showHint = true) {
+      const wasRunning = Boolean(holdRaf);
+      if (holdRaf) cancelAnimationFrame(holdRaf);
+      holdRaf = null;
+      document.querySelectorAll('.hold-del-btn').forEach(btn => {
+        const fill = btn.querySelector('.hold-del-fill');
+        const label = btn.querySelector('.hold-del-label');
+        if (fill) fill.style.width = '0%';
+        if (label) label.textContent = 'Xóa';
+      });
+      if (showHint && wasRunning && !holdCompleted) {
+        showToast('Nhấn giữ đủ 2 giây để xóa');
+      }
+    }
+
+    function openNoteModal(id) {
+      ui.editingId = id;
+      const p = getAllPlaces().find(x => x.id === id);
+      document.getElementById('note-modal-title').textContent = p.name;
+      document.getElementById('note-textarea').value = getPlaceUserNote(p);
+      document.getElementById('my-rating-select').value = userState.myRatings[id] || '';
+      document.getElementById('note-modal').classList.remove('hidden');
+    }
+
+    function closeNoteModal() {
+      document.getElementById('note-modal').classList.add('hidden');
+      ui.editingId = null;
+    }
+
+    function saveNote() {
+      if (ui.editingId) {
+        userState.notes[ui.editingId] = document.getElementById('note-textarea').value.trim();
+        const r = document.getElementById('my-rating-select').value;
+        if (r) userState.myRatings[ui.editingId] = r;
+        else delete userState.myRatings[ui.editingId];
+        persistUserState();
+        showToast('Đã lưu ghi chú cá nhân');
+      }
+      closeNoteModal();
+      render();
+    }
+
+    function openAddPlaceModal() {
+      document.getElementById('add-modal').classList.remove('hidden');
+    }
+    function closeAddPlaceModal() {
+      document.getElementById('add-modal').classList.add('hidden');
+    }
+    function fillCurrentGpsForNew() {
+      if (!navigator.geolocation) return showToast('Không hỗ trợ GPS');
+      navigator.geolocation.getCurrentPosition(pos => {
+        document.getElementById('new-maps').value = `${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}`;
+        showToast('Đã điền tọa độ GPS hiện tại');
+      }, () => showToast('Không lấy được GPS hiện tại'));
+    }
+
+    function saveNewPlace() {
+      const name = document.getElementById('new-name').value.trim();
+      if (!name) return showToast('Vui lòng nhập tên địa điểm');
+      const cat = document.getElementById('new-cat').value;
+      const area = document.getElementById('new-area').value.trim() || 'TP. Đà Lạt';
+      const open = document.getElementById('new-open').value || '07:30';
+      const close = document.getElementById('new-close').value || '21:30';
+      const mapsInput = document.getElementById('new-maps').value.trim();
+      const note = document.getElementById('new-note').value.trim();
+
+      let lat = 11.9404, lng = 108.4419;
+      const coordMatch = mapsInput.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
+      if (coordMatch) {
+        lat = parseFloat(coordMatch[1]);
+        lng = parseFloat(coordMatch[2]);
+      }
+
+      const newPlace = {
+        id: 'custom-' + Date.now(),
+        num: 900 + (userState.customPlaces?.length || 0) + 1,
+        name,
+        category: cat,
+        lat,
+        lng,
+        area,
+        nearbyArea: false,
+        rating: null,
+        reviews: 0,
+        status: 'active',
+        alwaysOpen: cat === 'stay',
+        open,
+        close,
+        closedDays: [],
+        hoursText: cat === 'stay' ? 'Nhận phòng 14:00' : `${open} – ${close}`,
+        tags: [],
+        summary: {
+          pros: 'Địa điểm bạn tự thêm trực tiếp trên điện thoại.',
+          tip: 'Mở Google Maps kiểm tra đường đi thực tế.'
+        },
+        originalNote: note,
+        img: '',
+        mapsUrl: mapsInput.startsWith('http') ? mapsInput : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name + ' Đà Lạt')}`
+      };
+      userState.customPlaces = [newPlace, ...(userState.customPlaces || [])];
+      persistUserState();
+      closeAddPlaceModal();
+      document.getElementById('new-name').value = '';
+      document.getElementById('new-note').value = '';
+      showToast(`Đã thêm "${name}" vào sổ tay!`);
+      render();
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(userState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `dalat-notebook-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Đã xuất file JSON sao lưu');
+    }
+
+    function importBackup(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          userState = { ...userState, ...parsed };
+          persistUserState();
+          computeTripDays();
+          render();
+          showToast('Đã khôi phục sổ tay thành công!');
+        } catch {
+          showToast('File JSON không hợp lệ.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function switchTab(tab) {
+      ui.activeTab = tab;
+      ui.openDayMenuKey = null;
+      ['explore', 'map', 'trip', 'notebook'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.getElementById('explore-controls').classList.toggle('hidden', tab !== 'explore');
+      document.querySelectorAll('[data-nav]').forEach(btn => {
+        const active = btn.dataset.nav === tab;
+        btn.style.color = active ? 'var(--pine-deep)' : 'var(--ink-secondary)';
+        btn.style.backgroundColor = active ? 'var(--pine-soft)' : 'transparent';
+        btn.classList.toggle('font-semibold', active);
+      });
+      if (tab === 'map') setTimeout(initOrRefreshMap, 60);
+      render();
+    }
+
+    function openClosedSection() {
+      switchTab('notebook');
+      setTimeout(() => {
+        document.getElementById('closed-archive-box')?.scrollIntoView({ behavior: 'smooth' });
+      }, 80);
+    }
+
+    function renderDayMenu(placeId, currentDay, menuKey) {
+      if (ui.openDayMenuKey !== menuKey) return '';
+      return `
+        <div onclick="event.stopPropagation()" class="absolute left-0 bottom-full mb-1.5 z-40 w-44 rounded-xl border shadow-xl p-1.5 space-y-0.5 max-h-60 overflow-y-auto no-scrollbar"
+          style="background-color: var(--surface-card); border-color: var(--border-warm);">
+          <div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider" style="color: var(--ink-secondary);">Chọn ngày</div>
+          ${ui.tripDays.map(d => `
+            <button type="button" onclick="assignDay('${placeId}', ${d.num})"
+              class="w-full text-left px-2.5 py-2 rounded-lg text-xs font-medium flex items-center justify-between"
+              style="background-color: ${currentDay === d.num ? 'var(--pine-soft)' : 'transparent'}; color: ${currentDay === d.num ? 'var(--pine-deep)' : 'var(--ink-primary)'};">
+              <span>${d.label}</span>
+              <span class="text-[11px] opacity-75">${d.dateStr}</span>
+            </button>
+          `).join('')}
+          ${currentDay ? `
+            <button type="button" onclick="assignDay('${placeId}', null)"
+              class="w-full text-left px-2.5 py-2 rounded-lg text-xs font-semibold border-t mt-1"
+              style="border-color: var(--border-warm); color: var(--terracotta);">
+              Gỡ khỏi lịch trình
+            </button>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderPlaceCard(p, compact = false) {
+      const cat = CAT_META[p.category] || CAT_META.other;
+      const hr = getLiveHourStatus(p);
+      const vsKey = userState.visitStatus[p.id] || 'wishlist';
+      const visitMap = {
+        wishlist: { label: 'Chưa đi', bg: 'var(--surface-tinted)', color: 'var(--ink-secondary)' },
+        mustgo: { label: 'Must-go', bg: 'var(--terracotta-soft)', color: 'var(--terracotta)' },
+        visited: { label: 'Đã đi', bg: 'var(--pine-soft)', color: 'var(--pine-deep)' }
+      };
+      const vs = visitMap[vsKey];
+      const assignedDay = userState.tripDay[p.id] || null;
+      const dayObj = assignedDay ? ui.tripDays.find(d => d.num === assignedDay) : null;
+      const menuKey = `${compact ? 'map' : 'card'}-${p.id}`;
+      const distKm = getDistanceKm(p);
+      const noteText = getPlaceUserNote(p);
+      const myRate = userState.myRatings[p.id];
+
+      return `
+        <article class="card-elevated rounded-2xl">
+          ${!compact ? `
+            <div class="relative h-28 w-full rounded-t-2xl overflow-hidden">
+              ${getScenicArt(p.category)}
+              ${p.img ? `<img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" class="absolute inset-0 w-full h-full object-cover" />` : ''}
+              <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/10"></div>
+              <div class="absolute top-2.5 left-2.5 right-20 flex flex-wrap items-center gap-1">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold shadow-sm" style="background-color: ${cat.bg}; color: ${cat.color};">${cat.label}</span>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold shadow-sm" style="background-color: ${hr.bg}; color: ${hr.color};">${hr.label}</span>
+                ${p.nearbyArea ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white/90 text-slate-800">Lân cận</span>` : ''}
+              </div>
+              <div class="absolute top-2.5 right-2.5">
+                ${p.rating ? `
+                  <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold shadow-sm" style="background-color: var(--marigold-soft); color: var(--marigold);">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                    <span>${p.rating.toFixed(1)}</span>
+                    <span class="font-normal text-[10px] opacity-80">(${p.reviews.toLocaleString('vi-VN')})</span>
+                  </div>
+                ` : `<span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-white/90 text-slate-800">Ghim</span>`}
+              </div>
+              <div class="absolute bottom-2 left-3 right-3 flex items-end justify-between gap-2 text-white">
+                <h3 class="font-journal text-base font-bold leading-snug drop-shadow-sm truncate">${escapeHtml(p.name)}</h3>
+                ${distKm !== null ? `<span class="shrink-0 px-2 py-0.5 rounded-md text-[11px] font-bold bg-white text-[#133C2E]">${distKm.toFixed(1)} km</span>` : ''}
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="p-3.5 space-y-2.5">
+            ${compact ? `
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-bold" style="background-color: ${cat.bg}; color: ${cat.color};">${cat.label}</span>
+                    <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold" style="background-color: ${hr.bg}; color: ${hr.color};">${hr.label}</span>
+                  </div>
+                  <h3 class="font-journal text-sm font-bold mt-1 truncate">${escapeHtml(p.name)}</h3>
+                </div>
+                ${p.rating ? `<span class="shrink-0 text-xs font-bold" style="color: var(--marigold);">${p.rating.toFixed(1)} ★</span>` : ''}
+              </div>
+            ` : ''}
+
+            <p class="text-xs flex items-center gap-1.5" style="color: var(--ink-secondary);">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span class="truncate">${escapeHtml(p.area)}</span>
+              ${compact && distKm !== null ? `<span class="font-bold shrink-0" style="color: var(--pine-deep);">· ${distKm.toFixed(1)} km</span>` : ''}
+            </p>
+
+            ${!compact ? `
+              <div class="rounded-xl p-2.5 text-xs space-y-1" style="background-color: var(--bg-paper);">
+                <p style="color: var(--ink-secondary);"><strong style="color: var(--pine-deep);">Nổi bật:</strong> ${escapeHtml(p.summary.pros)}</p>
+                <p style="color: var(--ink-secondary);"><strong style="color: var(--terracotta);">Lưu ý:</strong> ${escapeHtml(p.summary.tip)}</p>
+              </div>
+            ` : ''}
+
+            ${(noteText || myRate) ? `
+              <div class="rounded-xl border-l-2 px-3 py-2 text-xs" style="background-color: var(--surface-tinted); border-color: var(--pine-deep); color: var(--ink-primary);">
+                <span class="font-semibold">Ghi chú${myRate ? ` (${myRate} ★)` : ''}:</span> ${escapeHtml(noteText || 'Đã chấm điểm cá nhân.')}
+              </div>
+            ` : ''}
+
+            <div class="flex items-center gap-1.5 pt-0.5">
+              <button type="button" onclick="cycleVisitStatus('${p.id}')"
+                class="tap-btn px-2.5 rounded-xl text-xs font-semibold"
+                style="background-color: ${vs.bg}; color: ${vs.color};">
+                ${vs.label}
+              </button>
+
+              <div class="relative">
+                <button type="button" onclick="toggleDayDropdown('${menuKey}', event)"
+                  class="tap-btn px-2.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1"
+                  style="background-color: ${assignedDay ? 'var(--pine-soft)' : 'var(--surface-card)'}; border-color: ${assignedDay ? 'var(--pine-deep)' : 'var(--border-warm)'}; color: ${assignedDay ? 'var(--pine-deep)' : 'var(--ink-secondary)'};">
+                  <span>${dayObj ? `${dayObj.label} (${dayObj.dateStr})` : '+ Ngày'}</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                ${renderDayMenu(p.id, assignedDay, menuKey)}
+              </div>
+
+              <button type="button" onclick="openNoteModal('${p.id}')"
+                class="tap-btn px-2.5 rounded-xl border text-xs font-medium"
+                style="background-color: var(--surface-card); border-color: var(--border-warm); color: var(--ink-secondary);">
+                Note
+              </button>
+
+              <a href="${escapeHtml(p.mapsUrl)}" target="_blank" rel="noopener noreferrer"
+                class="tap-btn ml-auto px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1 no-underline"
+                style="background-color: var(--pine-deep); color: #FFFFFF;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+                <span>Đi</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function initOrRefreshMap() {
+      if (typeof L === 'undefined') return;
+      const activePlaces = getAllPlaces().filter(p => p.status === 'active');
+      if (!ui.mapInstance) {
+        ui.mapInstance = L.map('leaflet-map', { zoomControl: false }).setView([11.9404, 108.4419], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap',
+          maxZoom: 19
+        }).addTo(ui.mapInstance);
+      } else {
+        ui.mapInstance.invalidateSize();
+      }
+
+      ui.mapMarkers.forEach(m => m.remove());
+      ui.mapMarkers = [];
+
+      activePlaces.forEach(p => {
+        const color = (CAT_META[p.category] || CAT_META.other).color;
+        const marker = L.circleMarker([p.lat, p.lng], {
+          radius: 7,
+          fillColor: color,
+          color: '#FFFFFF',
+          weight: 2,
+          opacity: 1,
+          fillOpacity: 0.92
+        }).addTo(ui.mapInstance);
+        marker.on('click', () => {
+          ui.selectedMapId = p.id;
+          renderMapSelected();
+        });
+        ui.mapMarkers.push(marker);
+      });
+
+      if (ui.userPos) {
+        const uMarker = L.circleMarker([ui.userPos.lat, ui.userPos.lng], {
+          radius: 8,
+          fillColor: '#2563EB',
+          color: '#FFFFFF',
+          weight: 3,
+          fillOpacity: 1
+        }).addTo(ui.mapInstance);
+        ui.mapMarkers.push(uMarker);
+      }
+
+      if (!ui.selectedMapId && activePlaces.length) ui.selectedMapId = activePlaces[0].id;
+      renderMapSelected();
+    }
+
+    function centerMapToUser() {
+      if (!navigator.geolocation) return showToast('Không hỗ trợ GPS');
+      navigator.geolocation.getCurrentPosition(pos => {
+        ui.userPos = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        if (ui.mapInstance) ui.mapInstance.setView([ui.userPos.lat, ui.userPos.lng], 14);
+        initOrRefreshMap();
+      }, () => showToast('Chưa cấp quyền vị trí GPS'));
+    }
+
+    function renderMapSelected() {
+      const activePlaces = getAllPlaces().filter(p => p.status === 'active');
+      const p = activePlaces.find(x => x.id === ui.selectedMapId) || activePlaces[0];
+      document.getElementById('map-selected-card').innerHTML = p ? renderPlaceCard(p, true) : '';
+    }
+
+    function render() {
+      const all = getAllPlaces();
+      const activeAll = all.filter(p => p.status === 'active');
+      const closedAll = all.filter(p => p.status !== 'active');
+
+      document.getElementById('closed-count-link').textContent = `Đã đóng cửa (${closedAll.length})`;
+      document.getElementById('closed-badge-count').textContent = String(closedAll.length);
+
+      // Category Tabs
+      document.getElementById('category-tabs').innerHTML = CATEGORIES.map(c => {
+        const count = c.id === 'all' ? activeAll.length : activeAll.filter(p => p.category === c.id).length;
+        const active = ui.category === c.id;
+        return `
+          <button type="button" role="tab" aria-selected="${active}" onclick="setCategory('${c.id}')"
+            class="chip-btn shrink-0 px-3 rounded-xl text-xs font-semibold border inline-flex items-center gap-1.5"
+            style="background-color: ${active ? 'var(--pine-deep)' : 'var(--surface-card)'}; border-color: ${active ? 'var(--pine-deep)' : 'var(--border-warm)'}; color: ${active ? '#FFFFFF' : 'var(--ink-primary)'};">
+            <span>${c.label}</span>
+            <span class="text-[11px] opacity-80">${count}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Filter Active Places
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      let list = activeAll.filter(p => {
+        if (ui.category !== 'all' && p.category !== ui.category) return false;
+        const hr = getLiveHourStatus(p);
+        const vs = userState.visitStatus[p.id] || 'wishlist';
+        if (ui.quickFilters.has('openNow') && hr.code !== 'open') return false;
+        if (ui.quickFilters.has('wishlist') && vs !== 'wishlist') return false;
+        if (ui.quickFilters.has('mustgo') && vs !== 'mustgo') return false;
+        if (ui.quickFilters.has('visited') && vs !== 'visited') return false;
+        if (ui.quickFilters.has('nearbyArea') && !p.nearbyArea) return false;
+        if (ui.quickFilters.has('view') && !(p.tags || []).includes('view')) return false;
+        if (ui.quickFilters.has('sang') && !(p.tags || []).includes('sang')) return false;
+        if (ui.quickFilters.has('toi') && !(p.tags || []).includes('toi')) return false;
+        if (ui.quickFilters.has('highRated') && (!p.rating || p.rating < 4.7)) return false;
+        if (q) {
+          const blob = `${p.name} ${p.rawName || ''} ${p.area} ${p.summary?.pros || ''} ${p.summary?.tip || ''} ${getPlaceUserNote(p)}`.toLowerCase();
+          if (!blob.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (ui.nearby && ui.userPos) {
+        list = [...list].sort((a, b) => (getDistanceKm(a) ?? 999) - (getDistanceKm(b) ?? 999));
+      }
+
+      document.getElementById('result-count').textContent = `Hiển thị ${list.length}/${activeAll.length} địa điểm${ui.nearby ? ' · Gần nhất trước' : ''}`;
+      document.getElementById('places-list').innerHTML = list.length
+        ? list.map(p => renderPlaceCard(p)).join('')
+        : `<div class="card-elevated rounded-2xl p-6 text-center text-xs" style="color: var(--ink-secondary);">Không có địa điểm nào khớp bộ lọc hiện tại.</div>`;
+
+      // Trip Planner Days
+      document.getElementById('trip-days').innerHTML = ui.tripDays.map(dayObj => {
+        const items = activeAll.filter(p => userState.tripDay[p.id] === dayObj.num);
+        return `
+          <div class="card-elevated rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between border-b pb-2" style="border-color: var(--border-warm);">
+              <h3 class="font-journal text-sm font-bold">${dayObj.label} <span class="font-sans text-xs font-medium" style="color: var(--ink-secondary);">(${dayObj.dateStr})</span></h3>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold" style="background-color: var(--pine-soft); color: var(--pine-deep);">${items.length} điểm</span>
+            </div>
+            ${items.length ? items.map(p => {
+              const tKey = `trip-${dayObj.num}-${p.id}`;
+              const cat = CAT_META[p.category] || CAT_META.other;
+              return `
+                <div class="rounded-xl p-2.5 space-y-2" style="background-color: var(--bg-paper);">
+                  <div class="flex items-start justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                      <div class="font-bold truncate">${escapeHtml(p.name)}</div>
+                      <div style="color: var(--ink-secondary);">${cat.label} · ${escapeHtml(p.area)}</div>
+                    </div>
+                    <a href="${escapeHtml(p.mapsUrl)}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold no-underline" style="background-color: var(--pine-soft); color: var(--pine-deep);">Đi</a>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <div class="relative flex-1">
+                      <button type="button" onclick="toggleDayDropdown('${tKey}', event)"
+                        class="tap-btn w-full px-3 rounded-xl border text-xs font-semibold inline-flex items-center justify-center gap-1"
+                        style="background-color: var(--surface-card); border-color: var(--border-warm); color: var(--pine-deep);">
+                        <span>Đổi ngày</span>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                      </button>
+                      ${renderDayMenu(p.id, dayObj.num, tKey)}
+                    </div>
+                    <button type="button"
+                      onpointerdown="startHoldDelete('${p.id}', this)"
+                      onpointerup="cancelHoldDelete()"
+                      onpointerleave="cancelHoldDelete()"
+                      onpointercancel="cancelHoldDelete()"
+                      class="hold-del-btn tap-btn flex-1 px-3 rounded-xl border text-xs font-semibold inline-flex items-center justify-center"
+                      style="background-color: var(--danger-soft); border-color: #FECACA; color: var(--danger);">
+                      <span class="hold-del-fill"></span>
+                      <span class="hold-del-label relative z-10">Xóa</span>
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('') : `<p class="text-xs py-1" style="color: var(--ink-secondary);">Chưa thêm địa điểm nào. Bấm "+ Ngày" trên thẻ quán để thêm.</p>`}
+          </div>
+        `;
+      }).join('');
+
+      // Notebook stats & closed list
+      const visited = activeAll.filter(p => userState.visitStatus[p.id] === 'visited').length;
+      const mustgo = activeAll.filter(p => userState.visitStatus[p.id] === 'mustgo').length;
+      const wishlist = activeAll.length - visited - mustgo;
+      document.getElementById('notebook-stats').innerHTML = `
+        <div class="rounded-xl p-2.5" style="background-color: var(--pine-soft);">
+          <div class="text-lg font-bold" style="color: var(--pine-deep);">${visited}</div>
+          <div class="text-[11px]" style="color: var(--ink-secondary);">Đã đi</div>
+        </div>
+        <div class="rounded-xl p-2.5" style="background-color: var(--terracotta-soft);">
+          <div class="text-lg font-bold" style="color: var(--terracotta);">${mustgo}</div>
+          <div class="text-[11px]" style="color: var(--ink-secondary);">Yêu thích</div>
+        </div>
+        <div class="rounded-xl p-2.5" style="background-color: var(--surface-tinted);">
+          <div class="text-lg font-bold" style="color: var(--ink-primary);">${wishlist}</div>
+          <div class="text-[11px]" style="color: var(--ink-secondary);">Chưa đi</div>
+        </div>
+      `;
+
+      document.getElementById('closed-list').innerHTML = closedAll.map(c => `
+        <div class="rounded-xl p-2.5 text-xs flex items-center justify-between gap-2" style="background-color: var(--closed-soft);">
+          <div class="min-w-0">
+            <div class="font-semibold truncate" style="color: var(--ink-primary);">${escapeHtml(c.name)}</div>
+            <div style="color: var(--closed-muted);">${(CAT_META[c.category] || CAT_META.other).label} · ${escapeHtml(c.closedReason || 'Ngừng hoạt động')}</div>
+          </div>
+          <span class="shrink-0 font-medium" style="color: var(--closed-muted);">${c.rating ? c.rating.toFixed(1) + ' ★' : '—'}</span>
+        </div>
+      `).join('');
+
+      if (ui.activeTab === 'map') renderMapSelected();
+    }
+
+    async function loadPlacesData(bustCache = false) {
+      const url = bustCache ? `./data/places.json?t=${Date.now()}` : './data/places.json';
+      const res = await fetch(url);
+      const data = await res.json();
+      baseMeta = data.meta || {};
+      basePlaces = data.places || [];
+      const activeCount = basePlaces.filter(p => p.status === 'active').length;
+      const dtLabel = baseMeta.updatedAt ? new Date(baseMeta.updatedAt).toLocaleDateString('vi-VN') : '';
+      document.getElementById('header-meta').textContent = `${activeCount} điểm hoạt động · Lọc từ ${baseMeta.totalRawList || 239} điểm · ${dtLabel}`;
+      render();
+    }
+
+    document.addEventListener('click', () => {
+      if (ui.openDayMenuKey) {
+        ui.openDayMenuKey = null;
+        render();
+      }
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    document.getElementById('gh-repo').value = userState.ghRepo || '';
+    document.getElementById('gh-token').value = userState.ghToken || '';
+    computeTripDays();
+    switchTab('explore');
+    loadPlacesData();
+  </script>
+</body>
+</html>

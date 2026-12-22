@@ -9,12 +9,11 @@
   <title>Đà Lạt Notebook — Sổ Tay Du Lịch</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <link rel="apple-touch-icon" href="./icons/icon-180.png" />
+  <link rel="stylesheet" href="./vendor/fonts.css" />
+  <link rel="stylesheet" href="./vendor/leaflet.css" />
+  <script src="./vendor/tailwindcss.js"></script>
+  <script src="./vendor/leaflet.js"></script>
   <style>
     :root {
       --bg-desk: #E5E0D5;
@@ -86,6 +85,16 @@
       }
     }
 
+    /* Chừa chỗ cho tai thỏ và thanh Home khi mở như app trên iPhone */
+    .safe-top { padding-top: calc(0.75rem + env(safe-area-inset-top, 0px)); }
+    .safe-bottom { padding-bottom: calc(0.375rem + env(safe-area-inset-bottom, 0px)); }
+    .toast-pos { top: calc(5rem + env(safe-area-inset-top, 0px)); }
+
+    /* iPhone tự phóng to trang khi chạm ô nhập có chữ nhỏ hơn 16px */
+    @supports (-webkit-touch-callout: none) {
+      input, select, textarea { font-size: 16px !important; }
+    }
+
     .tap-btn {
       min-height: 44px;
       min-width: 44px;
@@ -119,6 +128,9 @@
       pointer-events: none;
     }
 
+    .day-menu { position: absolute; left: 0; bottom: calc(100% + 6px); max-height: 240px; }
+    .day-menu-down { bottom: auto; top: calc(100% + 6px); }
+
     #leaflet-map {
       width: 100%;
       height: 100%;
@@ -134,7 +146,7 @@
   <div class="phone-shell">
     <!-- PINNED TOP HEADER -->
     <header class="shrink-0 z-30 shadow-sm" style="background-color: var(--bg-paper); border-bottom: 1px solid var(--border-warm);">
-      <div class="px-4 pt-3 pb-3 text-white" style="background: linear-gradient(135deg, #133C2E 0%, #1F5744 100%);">
+      <div class="safe-top px-4 pb-3 text-white" style="background: linear-gradient(135deg, #133C2E 0%, #1F5744 100%);">
         <div class="flex items-center justify-between gap-2">
           <div class="min-w-0">
             <div class="flex items-center gap-2">
@@ -228,7 +240,7 @@
     </header>
 
     <!-- Toast -->
-    <div id="toast" class="hidden absolute top-20 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-xl shadow-lg text-xs font-medium w-[86%] max-w-[360px] text-center"
+    <div id="toast" class="toast-pos hidden absolute left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-xl shadow-lg text-xs font-medium w-[86%] max-w-[360px] text-center"
       style="background-color: var(--ink-primary); color: #FFFFFF;" role="status" aria-live="polite"></div>
 
     <!-- MAIN CONTENT CONTAINER -->
@@ -286,13 +298,13 @@
             <div class="grid grid-cols-2 gap-2">
               <label class="block text-xs">
                 <span class="font-semibold block mb-1" style="color: var(--ink-secondary);">Ngày đến</span>
-                <input id="trip-start" type="date" onchange="updateTripDates()"
+                <input id="trip-start" type="date" onchange="updateTripDates('start')"
                   class="w-full h-10 px-2.5 rounded-xl border text-xs font-semibold"
                   style="background-color: var(--bg-paper); border-color: var(--border-warm); color: var(--ink-primary);" />
               </label>
               <label class="block text-xs">
                 <span class="font-semibold block mb-1" style="color: var(--ink-secondary);">Ngày về</span>
-                <input id="trip-end" type="date" onchange="updateTripDates()"
+                <input id="trip-end" type="date" onchange="updateTripDates('end')"
                   class="w-full h-10 px-2.5 rounded-xl border text-xs font-semibold"
                   style="background-color: var(--bg-paper); border-color: var(--border-warm); color: var(--ink-primary);" />
               </label>
@@ -365,7 +377,7 @@
     </main>
 
     <!-- PINNED BOTTOM NAVIGATION -->
-    <nav class="shrink-0 z-30 border-t px-2 py-1.5 grid grid-cols-4 gap-1"
+    <nav class="safe-bottom shrink-0 z-30 border-t px-2 pt-1.5 grid grid-cols-4 gap-1"
       style="background-color: #FFFFFF; border-color: var(--border-warm);" aria-label="Điều hướng chính">
       <button type="button" onclick="switchTab('explore')" data-nav="explore"
         class="tap-btn flex flex-col items-center justify-center rounded-xl text-[11px] font-semibold">
@@ -415,6 +427,19 @@
         </label>
         <button type="button" onclick="saveNote()" class="tap-btn px-4 rounded-xl text-xs font-semibold" style="background-color: var(--pine-deep); color: #FFFFFF;">Lưu ghi chú</button>
       </div>
+      <!-- Chỉ hiện với điểm người dùng tự thêm -->
+      <div id="custom-place-actions" class="hidden flex gap-2 pt-3 border-t" style="border-color: var(--border-warm);">
+        <button type="button" onclick="openEditPlaceModal(ui.editingId)" class="tap-btn flex-1 px-3 rounded-xl border text-xs font-semibold"
+          style="background-color: var(--surface-tinted); border-color: var(--border-warm); color: var(--ink-primary);">Sửa địa điểm</button>
+        <button type="button"
+          onpointerdown="startHoldDelete(ui.editingId, this, deleteCustomPlace)"
+          onpointerup="cancelHoldDelete()" onpointerleave="cancelHoldDelete()" onpointercancel="cancelHoldDelete()"
+          class="hold-del-btn tap-btn flex-1 px-3 rounded-xl border text-xs font-semibold inline-flex items-center justify-center"
+          style="background-color: var(--danger-soft); border-color: #FECACA; color: var(--danger);">
+          <span class="hold-del-fill"></span>
+          <span class="hold-del-label relative z-10">Xóa</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -443,9 +468,10 @@
         <input id="new-close" type="time" value="21:30" class="h-10 px-2.5 rounded-xl border text-xs" style="background-color: var(--bg-paper); border-color: var(--border-warm);" />
       </div>
       <div class="flex gap-2">
-        <input id="new-maps" type="url" placeholder="Dán link Google Maps (hoặc tọa độ)" class="flex-1 h-10 px-3 rounded-xl border text-xs" style="background-color: var(--bg-paper); border-color: var(--border-warm);" />
+        <input id="new-maps" type="url" placeholder="Tọa độ hoặc link Google Maps" class="flex-1 h-10 px-3 rounded-xl border text-xs" style="background-color: var(--bg-paper); border-color: var(--border-warm);" />
         <button type="button" onclick="fillCurrentGpsForNew()" class="px-3 rounded-xl border text-xs font-semibold shrink-0" style="background-color: var(--pine-soft); border-color: var(--pine-deep); color: var(--pine-deep);">GPS tôi</button>
       </div>
+      <p class="text-[11px]" style="color: var(--ink-secondary);">Link rút gọn (maps.app.goo.gl) không chứa tọa độ. Muốn hiện trên bản đồ, hãy dán tọa độ, ví dụ 11.9404, 108.4419.</p>
       <textarea id="new-note" rows="2" placeholder="Ghi chú cá nhân..." class="w-full rounded-xl border p-2.5 text-xs" style="background-color: var(--bg-paper); border-color: var(--border-warm);"></textarea>
       <button type="button" onclick="saveNewPlace()" class="tap-btn w-full rounded-xl text-xs font-semibold" style="background-color: var(--pine-deep); color: #FFFFFF;">Lưu vào sổ tay</button>
     </div>
@@ -490,8 +516,12 @@
     function loadUserState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) return { ...defaultUserState(), ...JSON.parse(raw) };
       } catch {}
+      return defaultUserState();
+    }
+
+    function defaultUserState() {
       return {
         tripStart: '2027-01-01',
         tripEnd: '2027-01-05',
@@ -597,8 +627,19 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
+    function hasCoords(p) {
+      return Number.isFinite(p.lat) && Number.isFinite(p.lng);
+    }
+
+    // Nút "Đi": mở chỉ đường tới đúng tọa độ; điểm không có tọa độ thì mở link gốc
+    function getDirectionsUrl(p) {
+      if (!hasCoords(p)) return p.mapsUrl;
+      return `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
+    }
+
     function getDistanceKm(p) {
       if (!ui.userPos) return null;
+      if (!hasCoords(p)) return null;
       return haversineKm(ui.userPos.lat, ui.userPos.lng, p.lat, p.lng);
     }
 
@@ -614,23 +655,26 @@
       return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
     }
 
-    function computeTripDays() {
-      const startInput = document.getElementById('trip-start');
-      const endInput = document.getElementById('trip-end');
-      if (!startInput.value) startInput.value = userState.tripStart || '2027-01-01';
-      if (!endInput.value) endInput.value = userState.tripEnd || '2027-01-05';
+    const MAX_TRIP_DAYS = 21;
 
-      const start = new Date(startInput.value + 'T00:00:00');
-      const end = new Date(endInput.value + 'T00:00:00');
-      let count = Math.floor((end - start) / 86400000) + 1;
+    // Ngày dạng "YYYY-MM-DD", tính theo UTC để không lệch múi giờ
+    function daysBetween(startIso, endIso) {
+      return Math.round((Date.parse(endIso) - Date.parse(startIso)) / 86400000);
+    }
+    function addDays(iso, n) {
+      return new Date(Date.parse(iso) + n * 86400000).toISOString().slice(0, 10);
+    }
+
+    function computeTripDays() {
+      document.getElementById('trip-start').value = userState.tripStart;
+      document.getElementById('trip-end').value = userState.tripEnd;
+      let count = daysBetween(userState.tripStart, userState.tripEnd) + 1;
       if (isNaN(count) || count < 1) count = 1;
-      if (count > 21) count = 21;
+      if (count > MAX_TRIP_DAYS) count = MAX_TRIP_DAYS;
 
       const days = [];
       for (let i = 0; i < count; i++) {
-        const d = new Date(start.getTime() + i * 86400000);
-        const dd = String(d.getDate()).padStart(2, '0');
-        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const [, mm, dd] = addDays(userState.tripStart, i).split('-');
         days.push({ num: i + 1, label: `Ngày ${i + 1}`, dateStr: `${dd}/${mm}` });
       }
       ui.tripDays = days;
@@ -638,15 +682,32 @@
       document.getElementById('trip-duration-label').textContent = `${count} ngày · ${nights} đêm`;
     }
 
-    function updateTripDates() {
-      userState.tripStart = document.getElementById('trip-start').value;
-      userState.tripEnd = document.getElementById('trip-end').value;
+    // Đổi "Ngày đến": dời cả chuyến, giữ nguyên số ngày. Đổi "Ngày về": kéo dài hoặc rút ngắn chuyến.
+    // Không bao giờ tự xóa điểm đã xếp; điểm thuộc ngày bị cắt nằm ở mục "Cần xếp lại ngày".
+    function updateTripDates(changed) {
+      const start = document.getElementById('trip-start').value;
+      const end = document.getElementById('trip-end').value;
+      let msg;
+      if (!start || !end) {
+        computeTripDays();
+        return showToast('Cần có đủ Ngày đến và Ngày về');
+      }
+      if (changed === 'start') {
+        const length = Math.min(MAX_TRIP_DAYS - 1, Math.max(0, daysBetween(userState.tripStart, userState.tripEnd)));
+        userState.tripStart = start;
+        userState.tripEnd = addDays(start, length);
+      } else {
+        const length = daysBetween(userState.tripStart, end);
+        if (length < 0) {
+          computeTripDays();
+          return showToast('Ngày về phải từ Ngày đến trở đi');
+        }
+        userState.tripEnd = length < MAX_TRIP_DAYS ? end : addDays(userState.tripStart, MAX_TRIP_DAYS - 1);
+        if (length >= MAX_TRIP_DAYS) msg = `Chuyến đi tối đa ${MAX_TRIP_DAYS} ngày`;
+      }
       computeTripDays();
-      Object.keys(userState.tripDay).forEach(id => {
-        if (userState.tripDay[id] > ui.tripDays.length) delete userState.tripDay[id];
-      });
       persistUserState();
-      showToast(`Đã cập nhật lịch trình ${ui.tripDays.length} ngày`);
+      showToast(msg || `Đã cập nhật lịch trình ${ui.tripDays.length} ngày`);
       render();
     }
 
@@ -694,6 +755,7 @@
     async function handleSync() {
       const icon = document.getElementById('sync-icon');
       icon.classList.add('animate-spin');
+      let syncMsg = '';
       try {
         if (userState.ghRepo && userState.ghToken) {
           const dispatchRes = await fetch(`https://api.github.com/repos/${userState.ghRepo}/actions/workflows/sync-maps.yml/dispatches`, {
@@ -703,13 +765,13 @@
               'Authorization': `Bearer ${userState.ghToken}`
             },
             body: JSON.stringify({ ref: 'main' })
-          });
-          if (dispatchRes.ok) {
-            showToast('Đã kích hoạt GitHub Actions đồng bộ từ Google Maps! Chờ ~45s rồi bấm lại.');
-          }
+          }).catch(() => null);
+          syncMsg = dispatchRes?.ok
+            ? 'Đã yêu cầu lấy quán mới từ Google Maps. Chờ vài phút rồi bấm lại.'
+            : `Không gọi được GitHub${dispatchRes ? ` (lỗi ${dispatchRes.status})` : ''}. Kiểm tra lại tên repo và token.`;
         }
         await loadPlacesData(true);
-        showToast('Đã làm mới dữ liệu & giờ mở cửa lúc ' + getDalatNow().toTimeString().slice(0, 5));
+        showToast(syncMsg || 'Đã làm mới dữ liệu & giờ mở cửa lúc ' + getDalatNow().toTimeString().slice(0, 5));
       } catch {
         showToast('Đang dùng dữ liệu offline trên máy.');
       } finally {
@@ -778,7 +840,7 @@
     // Hold 2s to delete (button text stays simply "Xóa")
     let holdRaf = null;
     let holdCompleted = false;
-    function startHoldDelete(placeId, btnEl) {
+    function startHoldDelete(placeId, btnEl, onDone = removeFromTrip) {
       cancelHoldDelete(false);
       holdCompleted = false;
       const fill = btnEl.querySelector('.hold-del-fill');
@@ -795,15 +857,29 @@
           holdRaf = requestAnimationFrame(tick);
         } else {
           holdCompleted = true;
-          delete userState.tripDay[placeId];
-          persistUserState();
-          const p = getAllPlaces().find(x => x.id === placeId);
-          showToast(`Đã xóa "${p?.name}" khỏi lịch trình`);
           cancelHoldDelete(false);
+          onDone(placeId);
           render();
         }
       }
       holdRaf = requestAnimationFrame(tick);
+    }
+
+    function removeFromTrip(placeId) {
+      const p = getAllPlaces().find(x => x.id === placeId);
+      delete userState.tripDay[placeId];
+      persistUserState();
+      showToast(`Đã xóa "${p?.name}" khỏi lịch trình`);
+    }
+
+    function deleteCustomPlace(placeId) {
+      const p = userState.customPlaces.find(x => x.id === placeId);
+      userState.customPlaces = userState.customPlaces.filter(x => x.id !== placeId);
+      ['notes', 'myRatings', 'visitStatus', 'tripDay'].forEach(k => delete userState[k][placeId]);
+      persistUserState();
+      closeNoteModal();
+      if (ui.activeTab === 'map') initOrRefreshMap();
+      showToast(`Đã xóa "${p?.name}" khỏi sổ tay`);
     }
 
     function cancelHoldDelete(showHint = true) {
@@ -827,6 +903,7 @@
       document.getElementById('note-modal-title').textContent = p.name;
       document.getElementById('note-textarea').value = getPlaceUserNote(p);
       document.getElementById('my-rating-select').value = userState.myRatings[id] || '';
+      document.getElementById('custom-place-actions').classList.toggle('hidden', !id.startsWith('custom-'));
       document.getElementById('note-modal').classList.remove('hidden');
     }
 
@@ -849,11 +926,44 @@
     }
 
     function openAddPlaceModal() {
+      if (ui.editingPlaceId) resetPlaceForm();
       document.getElementById('add-modal').classList.remove('hidden');
     }
     function closeAddPlaceModal() {
       document.getElementById('add-modal').classList.add('hidden');
     }
+    function resetPlaceForm() {
+      ui.editingPlaceId = null;
+      document.getElementById('add-modal-title').textContent = 'Thêm địa điểm mới';
+      ['new-name', 'new-area', 'new-maps', 'new-note'].forEach(id => { document.getElementById(id).value = ''; });
+      document.getElementById('new-cat').value = 'food';
+      document.getElementById('new-open').value = '07:30';
+      document.getElementById('new-close').value = '21:30';
+    }
+    function openEditPlaceModal(id) {
+      const p = userState.customPlaces.find(x => x.id === id);
+      closeNoteModal();
+      ui.editingPlaceId = id;
+      document.getElementById('add-modal-title').textContent = 'Sửa địa điểm';
+      document.getElementById('new-name').value = p.name;
+      document.getElementById('new-cat').value = p.category;
+      document.getElementById('new-area').value = p.area;
+      document.getElementById('new-open').value = p.open;
+      document.getElementById('new-close').value = p.close;
+      document.getElementById('new-maps').value = p.mapsInput || (hasCoords(p) ? `${p.lat}, ${p.lng}` : '');
+      document.getElementById('new-note').value = getPlaceUserNote(p);
+      document.getElementById('add-modal').classList.remove('hidden');
+    }
+
+    // Đọc tọa độ từ ô nhập: "11.94, 108.44" hoặc link Google Maps đầy đủ.
+    // Link rút gọn (maps.app.goo.gl) không chứa tọa độ nên trả về null.
+    function parseCoords(text) {
+      const m = text.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || text.match(/(-?\d+\.\d+)\s*(?:,|%2C)\s*(-?\d+\.\d+)/i);
+      if (!m) return null;
+      const lat = parseFloat(m[1]), lng = parseFloat(m[2]);
+      return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null;
+    }
+
     function fillCurrentGpsForNew() {
       if (!navigator.geolocation) return showToast('Không hỗ trợ GPS');
       navigator.geolocation.getCurrentPosition(pos => {
@@ -872,20 +982,17 @@
       const mapsInput = document.getElementById('new-maps').value.trim();
       const note = document.getElementById('new-note').value.trim();
 
-      let lat = 11.9404, lng = 108.4419;
-      const coordMatch = mapsInput.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);
-      if (coordMatch) {
-        lat = parseFloat(coordMatch[1]);
-        lng = parseFloat(coordMatch[2]);
-      }
+      const coords = parseCoords(mapsInput);
+      const editing = userState.customPlaces.find(x => x.id === ui.editingPlaceId);
 
       const newPlace = {
-        id: 'custom-' + Date.now(),
-        num: 900 + (userState.customPlaces?.length || 0) + 1,
+        id: editing?.id || 'custom-' + Date.now(),
+        num: editing?.num || 900 + userState.customPlaces.length + 1,
         name,
         category: cat,
-        lat,
-        lng,
+        lat: coords ? coords.lat : null,
+        lng: coords ? coords.lng : null,
+        mapsInput,
         area,
         nearbyArea: false,
         rating: null,
@@ -905,17 +1012,22 @@
         img: '',
         mapsUrl: mapsInput.startsWith('http') ? mapsInput : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name + ' Đà Lạt')}`
       };
-      userState.customPlaces = [newPlace, ...(userState.customPlaces || [])];
+      userState.customPlaces = editing
+        ? userState.customPlaces.map(x => (x.id === editing.id ? newPlace : x))
+        : [newPlace, ...userState.customPlaces];
+      if (editing) userState.notes[editing.id] = note;
       persistUserState();
       closeAddPlaceModal();
-      document.getElementById('new-name').value = '';
-      document.getElementById('new-note').value = '';
-      showToast(`Đã thêm "${name}" vào sổ tay!`);
+      resetPlaceForm();
+      const done = editing ? `Đã sửa "${name}"` : `Đã thêm "${name}" vào sổ tay!`;
+      showToast(coords ? done : `${done} Chưa có tọa độ nên chưa hiện trên bản đồ.`);
+      if (ui.activeTab === 'map') initOrRefreshMap();
       render();
     }
 
     function exportBackup() {
-      const blob = new Blob([JSON.stringify(userState, null, 2)], { type: 'application/json' });
+      const { ghToken, ...shareable } = userState; // Không bao giờ ghi token vào file sao lưu
+      const blob = new Blob([JSON.stringify(shareable, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -932,7 +1044,9 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(reader.result);
-          userState = { ...userState, ...parsed };
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('invalid');
+          userState = { ...userState, ...parsed, ghToken: userState.ghToken };
+          document.getElementById('gh-repo').value = userState.ghRepo;
           persistUserState();
           computeTripDays();
           render();
@@ -942,6 +1056,7 @@
         }
       };
       reader.readAsText(file);
+      event.target.value = '';
     }
 
     function switchTab(tab) {
@@ -971,7 +1086,7 @@
     function renderDayMenu(placeId, currentDay, menuKey) {
       if (ui.openDayMenuKey !== menuKey) return '';
       return `
-        <div onclick="event.stopPropagation()" class="absolute left-0 bottom-full mb-1.5 z-40 w-44 rounded-xl border shadow-xl p-1.5 space-y-0.5 max-h-60 overflow-y-auto no-scrollbar"
+        <div onclick="event.stopPropagation()" class="day-menu z-40 w-44 rounded-xl border shadow-xl p-1.5 space-y-0.5 overflow-y-auto no-scrollbar"
           style="background-color: var(--surface-card); border-color: var(--border-warm);">
           <div class="px-2 py-1 text-[10px] font-bold uppercase tracking-wider" style="color: var(--ink-secondary);">Chọn ngày</div>
           ${ui.tripDays.map(d => `
@@ -991,6 +1106,22 @@
           ` : ''}
         </div>
       `;
+    }
+
+    // Menu mở về phía còn nhiều chỗ hơn để không bị phần ghim đầu trang che.
+    // Đo theo nút bấm, vì Tailwind tạo CSS cho menu mới sau khi render xong.
+    function placeDayMenu() {
+      document.querySelectorAll('.day-menu').forEach(menu => {
+        const scroller = menu.closest('#trip-days, #view-explore');
+        if (!scroller) return;
+        const btn = menu.parentElement.getBoundingClientRect();
+        const view = scroller.getBoundingClientRect();
+        const above = btn.top - view.top;
+        const below = view.bottom - btn.bottom;
+        const down = above < 252 && below > above;
+        menu.classList.toggle('day-menu-down', down);
+        menu.style.maxHeight = `${Math.max(120, Math.min(240, (down ? below : above) - 12))}px`;
+      });
     }
 
     function renderPlaceCard(p, compact = false) {
@@ -1094,7 +1225,7 @@
                 Note
               </button>
 
-              <a href="${escapeHtml(p.mapsUrl)}" target="_blank" rel="noopener noreferrer"
+              <a href="${escapeHtml(getDirectionsUrl(p))}" target="_blank" rel="noopener noreferrer"
                 class="tap-btn ml-auto px-3 rounded-xl text-xs font-semibold inline-flex items-center gap-1 no-underline"
                 style="background-color: var(--pine-deep); color: #FFFFFF;">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
@@ -1111,7 +1242,7 @@
       const activePlaces = getAllPlaces().filter(p => p.status === 'active');
       if (!ui.mapInstance) {
         ui.mapInstance = L.map('leaflet-map', { zoomControl: false }).setView([11.9404, 108.4419], 13);
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
           attribution: '&copy; OpenStreetMap',
           maxZoom: 19
         }).addTo(ui.mapInstance);
@@ -1122,7 +1253,7 @@
       ui.mapMarkers.forEach(m => m.remove());
       ui.mapMarkers = [];
 
-      activePlaces.forEach(p => {
+      activePlaces.filter(hasCoords).forEach(p => {
         const color = (CAT_META[p.category] || CAT_META.other).color;
         const marker = L.circleMarker([p.lat, p.lng], {
           radius: 7,
@@ -1223,8 +1354,13 @@
         : `<div class="card-elevated rounded-2xl p-6 text-center text-xs" style="color: var(--ink-secondary);">Không có địa điểm nào khớp bộ lọc hiện tại.</div>`;
 
       // Trip Planner Days
-      document.getElementById('trip-days').innerHTML = ui.tripDays.map(dayObj => {
-        const items = activeAll.filter(p => userState.tripDay[p.id] === dayObj.num);
+      const leftover = activeAll.some(p => userState.tripDay[p.id] > ui.tripDays.length)
+        ? [{ num: 0, label: 'Cần xếp lại ngày', dateStr: 'ngoài thời gian chuyến đi' }]
+        : [];
+      document.getElementById('trip-days').innerHTML = [...leftover, ...ui.tripDays].map(dayObj => {
+        const items = activeAll.filter(p => dayObj.num
+          ? userState.tripDay[p.id] === dayObj.num
+          : userState.tripDay[p.id] > ui.tripDays.length);
         return `
           <div class="card-elevated rounded-2xl p-3.5 space-y-2.5">
             <div class="flex items-center justify-between border-b pb-2" style="border-color: var(--border-warm);">
@@ -1241,7 +1377,7 @@
                       <div class="font-bold truncate">${escapeHtml(p.name)}</div>
                       <div style="color: var(--ink-secondary);">${cat.label} · ${escapeHtml(p.area)}</div>
                     </div>
-                    <a href="${escapeHtml(p.mapsUrl)}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold no-underline" style="background-color: var(--pine-soft); color: var(--pine-deep);">Đi</a>
+                    <a href="${escapeHtml(getDirectionsUrl(p))}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold no-underline" style="background-color: var(--pine-soft); color: var(--pine-deep);">Đi</a>
                   </div>
                   <div class="flex items-center gap-2">
                     <div class="relative flex-1">
@@ -1251,7 +1387,7 @@
                         <span>Đổi ngày</span>
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                       </button>
-                      ${renderDayMenu(p.id, dayObj.num, tKey)}
+                      ${renderDayMenu(p.id, userState.tripDay[p.id], tKey)}
                     </div>
                     <button type="button"
                       onpointerdown="startHoldDelete('${p.id}', this)"
@@ -1301,6 +1437,7 @@
       `).join('');
 
       if (ui.activeTab === 'map') renderMapSelected();
+      placeDayMenu();
     }
 
     async function loadPlacesData(bustCache = false) {
@@ -1330,7 +1467,10 @@
     document.getElementById('gh-token').value = userState.ghToken || '';
     computeTripDays();
     switchTab('explore');
-    loadPlacesData();
+    loadPlacesData().catch(() => {
+      document.getElementById('header-meta').textContent = 'Chưa tải được dữ liệu';
+      document.getElementById('result-count').textContent = 'Kiểm tra mạng rồi bấm nút làm mới ở góc trên.';
+    });
   </script>
 </body>
 </html>

@@ -128,6 +128,12 @@
       pointer-events: none;
     }
 
+    /* Ảnh quán mờ dần vào nền thẻ; tên quán nằm ở phần đã mờ hẳn */
+    .photo-fade {
+      -webkit-mask-image: linear-gradient(to bottom, #000 35%, rgba(0, 0, 0, 0.55) 60%, transparent 84%);
+      mask-image: linear-gradient(to bottom, #000 35%, rgba(0, 0, 0, 0.55) 60%, transparent 84%);
+    }
+
     .day-menu { position: absolute; left: 0; bottom: calc(100% + 6px); max-height: 240px; }
     .day-menu-down { bottom: auto; top: calc(100% + 6px); }
 
@@ -660,7 +666,7 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2500);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), Math.max(2500, msg.length * 70));
     }
 
     function escapeHtml(str) {
@@ -1187,10 +1193,11 @@
       return `
         <article class="card-elevated rounded-2xl">
           ${!compact ? `
-            <div class="relative h-28 w-full rounded-t-2xl overflow-hidden">
+            <div class="relative h-36 w-full rounded-t-2xl overflow-hidden">
+              <div class="photo-fade absolute inset-0">
               ${getScenicArt(p.category)}
               ${p.img ? `<img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" class="absolute inset-0 w-full h-full object-cover" />` : ''}
-              <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/10"></div>
+              </div>
               <div class="absolute top-2.5 left-2.5 right-20 flex flex-wrap items-center gap-1">
                 <span class="px-2 py-0.5 rounded-md text-[11px] font-bold shadow-sm" style="background-color: ${cat.bg}; color: ${cat.color};">${cat.label}</span>
                 <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold shadow-sm" style="background-color: ${hr.bg}; color: ${hr.color};">${hr.label}</span>
@@ -1205,14 +1212,14 @@
                   </div>
                 ` : `<span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-white/90 text-slate-800">Ghim</span>`}
               </div>
-              <div class="absolute bottom-2 left-3 right-3 flex items-end justify-between gap-2 text-white">
-                <h3 class="font-journal text-base font-bold leading-snug drop-shadow-sm truncate">${escapeHtml(p.name)}</h3>
-                ${distKm !== null ? `<span class="shrink-0 px-2 py-0.5 rounded-md text-[11px] font-bold bg-white text-[#133C2E]">${distKm.toFixed(1)} km</span>` : ''}
+              <div class="absolute bottom-0 left-3.5 right-3.5 flex items-end justify-between gap-2" style="color: var(--ink-primary);">
+                <h3 class="font-journal text-base font-bold leading-snug truncate">${escapeHtml(p.name)}</h3>
+                ${distKm !== null ? `<span class="shrink-0 px-2 py-0.5 rounded-md text-[11px] font-bold" style="background-color: var(--pine-soft); color: var(--pine-deep);">${distKm.toFixed(1)} km</span>` : ''}
               </div>
             </div>
           ` : ''}
 
-          <div class="p-3.5 space-y-2.5">
+          <div class="px-3.5 pb-3.5 ${compact ? 'pt-3.5' : 'pt-1.5'} space-y-2.5">
             ${compact ? `
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">

@@ -16,7 +16,7 @@
 2. Upload toàn bộ thư mục dự án (trừ thư mục `_refs/` nếu có) lên nhánh `main`.
 3. Vào **Settings → Pages → Build and deployment**: chọn **Deploy from a branch** → nhánh `main` / `/ (root)` → Save.
 4. Mở link `https://<username>.github.io/dalat-notebook` trên Safari (iPhone) hoặc Chrome (Android) → chọn **"Thêm vào màn hình chính"** để dùng như app.
-5. (Tuỳ chọn) Vào tab **Actions** bật workflow `Sync Dalat Places from Google Maps` để đồng bộ định kỳ hoặc kích hoạt ngay từ nút **Cập nhật** trong app.
+5. App tự lấy quán mới từ Google Maps mỗi ngày lúc 05:00. Muốn lấy ngay khi bấm nút **Cập nhật**, tạo [fine-grained token](https://github.com/settings/personal-access-tokens/new) chỉ cho repo này, quyền **Actions: Read and write**, rồi dán vào mục đồng bộ ở tab Sổ tay. Token chỉ lưu trên máy bạn.
 
 ## Khi sửa mã
 - Không cần bước build. Thư viện (Tailwind, Leaflet) và font nằm sẵn trong `vendor/` để app chạy được khi mất mạng.

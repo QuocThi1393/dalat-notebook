@@ -26,6 +26,9 @@
 - Khi ra phiên bản mới, đổi `APP_VERSION` trong `index.html` (hiện ở cuối tab Sổ tay) và ghi vào mục dưới đây.
 
 ## Lịch sử phiên bản
+### 1.02 (22/12/2026)
+- Tag "Đã thêm gần đây" hiện 20 quán mới lưu nhất; quán thêm trong 30 ngày có nhãn "Mới thêm".
+
 ### 1.01 (22/12/2026)
 - Sửa được mọi quán bằng nút bút chì: tên, nhóm, khu vực, giờ mở cửa, số sao, ảnh từ điện thoại. Có nút khôi phục thông tin gốc.
 - Nút Google Maps mở trang của quán; ảnh quán mờ dần vào nền thẻ.

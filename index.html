@@ -201,6 +201,11 @@
             style="background-color: var(--surface-card); border-color: var(--border-warm); color: var(--ink-secondary);">
             Đang mở cửa
           </button>
+          <button type="button" onclick="toggleQuickFilter('recent')" data-qfilter="recent"
+            class="chip-btn shrink-0 px-3 rounded-full border text-xs font-medium"
+            style="background-color: var(--surface-card); border-color: var(--border-warm); color: var(--ink-secondary);">
+            Đã thêm gần đây
+          </button>
           <button type="button" onclick="toggleQuickFilter('wishlist')" data-qfilter="wishlist"
             class="chip-btn shrink-0 px-3 rounded-full border text-xs font-medium"
             style="background-color: var(--surface-card); border-color: var(--border-warm); color: var(--ink-secondary);">
@@ -507,7 +512,7 @@
   </div>
 
   <script>
-    const APP_VERSION = '1.01';
+    const APP_VERSION = '1.02';
     const STORAGE_KEY = 'dalat_notebook_user_v1';
     const CATEGORIES = [
       { id: 'all', label: 'Tất cả' },
@@ -641,6 +646,20 @@
       } finally {
         URL.revokeObjectURL(url);
       }
+    }
+
+    const RECENT_DAYS = 30;  // Thẻ có nhãn "Mới thêm" trong 30 ngày đầu
+    const RECENT_LIMIT = 20; // Tag "Đã thêm gần đây" hiện 20 quán mới nhất
+
+    // Lúc lưu quán vào Google Maps, hoặc lúc tự thêm bằng nút +
+    function getAddedTime(p) {
+      if (p.id.startsWith('custom-')) return Number(p.id.slice(7));
+      return p.addedAt ? Date.parse(p.addedAt) : 0;
+    }
+    function getAddedLabel(p) {
+      const time = getAddedTime(p);
+      if (time && Date.now() - time < RECENT_DAYS * 86400000) return 'Mới thêm';
+      return time && ui.quickFilters.has('recent') ? `Thêm ${new Date(time).toLocaleDateString('vi-VN')}` : '';
     }
 
     function getPlaceUserNote(p) {
@@ -884,7 +903,7 @@
       const oldIds = new Set(basePlaces.map(p => p.id));
       const newPlacesText = () => {
         const n = basePlaces.filter(p => !oldIds.has(p.id)).length;
-        return n ? `Đã thêm ${n} quán mới` : 'Không có quán mới';
+        return n ? `Đã thêm ${n} quán mới` : 'Danh sách Want to go chưa có quán Đà Lạt mới';
       };
       try {
         await loadPlacesData(true);
@@ -911,7 +930,7 @@
           await new Promise(resolve => setTimeout(resolve, SYNC_POLL_MS));
           await loadPlacesData(true);
           if (baseMeta.updatedAt !== before) {
-            showToast(`${newPlacesText()} từ Google Maps.`);
+            showToast(`${newPlacesText()}.`);
             return;
           }
         }
@@ -1400,6 +1419,7 @@
               <div class="absolute top-2.5 left-2.5 right-20 flex flex-wrap items-center gap-1">
                 <span class="px-2 py-0.5 rounded-md text-[11px] font-bold shadow-sm" style="background-color: ${cat.bg}; color: ${cat.color};">${cat.label}</span>
                 <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold shadow-sm" style="background-color: ${hr.bg}; color: ${hr.color};">${hr.label}</span>
+                ${getAddedLabel(p) ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold shadow-sm" style="background-color: #E8A838; color: #17231D;">${getAddedLabel(p)}</span>` : ''}
                 ${p.nearbyArea ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white/90 text-slate-800">Lân cận</span>` : ''}
               </div>
               <div class="absolute top-2.5 right-2.5">
@@ -1608,6 +1628,9 @@
         return true;
       });
 
+      if (ui.quickFilters.has('recent')) {
+        list = [...list].sort((a, b) => getAddedTime(b) - getAddedTime(a)).slice(0, RECENT_LIMIT);
+      }
       if (ui.nearby && ui.userPos) {
         list = [...list].sort((a, b) => (getDistanceKm(a) ?? 999) - (getDistanceKm(b) ?? 999));
       }

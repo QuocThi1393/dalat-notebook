@@ -379,6 +379,7 @@
           </div>
           <div id="closed-list" class="space-y-2 pt-1"></div>
         </div>
+        <p id="app-version" class="text-center text-xs pb-2" style="color: var(--ink-secondary);"></p>
       </section>
     </main>
 
@@ -433,11 +434,11 @@
         </label>
         <button type="button" onclick="saveNote()" class="tap-btn px-4 rounded-xl text-xs font-semibold" style="background-color: var(--pine-deep); color: #FFFFFF;">Lưu ghi chú</button>
       </div>
-      <!-- Chỉ hiện với điểm người dùng tự thêm -->
-      <div id="custom-place-actions" class="hidden flex gap-2 pt-3 border-t" style="border-color: var(--border-warm);">
+      <div class="flex gap-2 pt-3 border-t" style="border-color: var(--border-warm);">
         <button type="button" onclick="openEditPlaceModal(ui.editingId)" class="tap-btn flex-1 px-3 rounded-xl border text-xs font-semibold"
-          style="background-color: var(--surface-tinted); border-color: var(--border-warm); color: var(--ink-primary);">Sửa địa điểm</button>
-        <button type="button"
+          style="background-color: var(--surface-tinted); border-color: var(--border-warm); color: var(--ink-primary);">Sửa thông tin quán</button>
+        <!-- Chỉ hiện với điểm người dùng tự thêm -->
+        <button id="delete-custom-place" type="button"
           onpointerdown="startHoldDelete(ui.editingId, this, deleteCustomPlace)"
           onpointerup="cancelHoldDelete()" onpointerleave="cancelHoldDelete()" onpointercancel="cancelHoldDelete()"
           class="hold-del-btn tap-btn flex-1 px-3 rounded-xl border text-xs font-semibold inline-flex items-center justify-center"
@@ -469,21 +470,44 @@
         </select>
         <input id="new-area" type="text" placeholder="Khu vực (VD: P.4 · Đà Lạt)" class="h-10 px-3 rounded-xl border text-xs" style="background-color: var(--bg-paper); border-color: var(--border-warm);" />
       </div>
-      <div class="grid grid-cols-2 gap-2">
-        <input id="new-open" type="time" value="07:30" class="h-10 px-2.5 rounded-xl border text-xs" style="background-color: var(--bg-paper); border-color: var(--border-warm);" />
-        <input id="new-close" type="time" value="21:30" class="h-10 px-2.5 rounded-xl border text-xs" style="background-color: var(--bg-paper); border-color: var(--border-warm);" />
+      <div class="grid grid-cols-2 gap-2 text-xs" style="color: var(--ink-secondary);">
+        <label class="block"><span class="font-semibold block mb-1">Giờ mở cửa</span>
+          <input id="new-open" type="time" value="07:30" class="w-full h-10 px-2.5 rounded-xl border text-xs" style="background-color: var(--bg-paper); border-color: var(--border-warm);" /></label>
+        <label class="block"><span class="font-semibold block mb-1">Giờ đóng cửa</span>
+          <input id="new-close" type="time" value="21:30" class="w-full h-10 px-2.5 rounded-xl border text-xs" style="background-color: var(--bg-paper); border-color: var(--border-warm);" /></label>
       </div>
+      <div class="grid grid-cols-2 gap-2 text-xs" style="color: var(--ink-secondary);">
+        <label class="flex items-center gap-2 min-h-[44px] font-semibold">
+          <input id="new-always" type="checkbox" onchange="syncHourInputs()" class="w-5 h-5" style="accent-color: var(--pine-deep);" />
+          Mở cả ngày
+        </label>
+        <label class="flex items-center gap-2 font-semibold">Số sao
+          <input id="new-rating" type="text" inputmode="decimal" placeholder="VD: 4,6" class="flex-1 w-full h-10 px-3 rounded-xl border text-xs" style="background-color: var(--bg-paper); border-color: var(--border-warm);" /></label>
+      </div>
+      <div class="flex items-center gap-2">
+        <div id="new-photo-preview" class="hidden shrink-0 w-20 h-14 rounded-xl border bg-cover bg-center" style="border-color: var(--border-warm);" role="img" aria-label="Ảnh đã chọn"></div>
+        <label class="tap-btn flex-1 rounded-xl border text-xs font-semibold px-3 inline-flex items-center justify-center cursor-pointer"
+          style="background-color: var(--surface-tinted); border-color: var(--border-warm); color: var(--ink-primary);">
+          <span id="new-photo-label">Chọn ảnh từ điện thoại</span>
+          <input id="new-photo" type="file" accept="image/*" class="hidden" onchange="pickPhoto(event)" />
+        </label>
+        <button id="new-photo-clear" type="button" onclick="clearPickedPhoto()" class="hidden tap-btn px-3 rounded-xl text-xs font-semibold shrink-0" style="color: var(--terracotta);">Bỏ ảnh</button>
+      </div>
+      <div id="new-location" class="space-y-2.5">
       <div class="flex gap-2">
         <input id="new-maps" type="url" placeholder="Tọa độ hoặc link Google Maps" class="flex-1 h-10 px-3 rounded-xl border text-xs" style="background-color: var(--bg-paper); border-color: var(--border-warm);" />
         <button type="button" onclick="fillCurrentGpsForNew()" class="px-3 rounded-xl border text-xs font-semibold shrink-0" style="background-color: var(--pine-soft); border-color: var(--pine-deep); color: var(--pine-deep);">GPS tôi</button>
       </div>
       <p class="text-[11px]" style="color: var(--ink-secondary);">Link rút gọn (maps.app.goo.gl) không chứa tọa độ. Muốn hiện trên bản đồ, hãy dán tọa độ, ví dụ 11.9404, 108.4419.</p>
+      </div>
       <textarea id="new-note" rows="2" placeholder="Ghi chú cá nhân..." class="w-full rounded-xl border p-2.5 text-xs" style="background-color: var(--bg-paper); border-color: var(--border-warm);"></textarea>
       <button type="button" onclick="saveNewPlace()" class="tap-btn w-full rounded-xl text-xs font-semibold" style="background-color: var(--pine-deep); color: #FFFFFF;">Lưu vào sổ tay</button>
+      <button id="restore-place" type="button" onclick="restorePlace()" class="hidden tap-btn w-full rounded-xl text-xs font-semibold" style="color: var(--terracotta);">Khôi phục thông tin gốc</button>
     </div>
   </div>
 
   <script>
+    const APP_VERSION = '1.01';
     const STORAGE_KEY = 'dalat_notebook_user_v1';
     const CATEGORIES = [
       { id: 'all', label: 'Tất cả' },
@@ -536,6 +560,7 @@
         visitStatus: {},
         tripDay: {},
         customPlaces: [],
+        placeEdits: {},
         ghRepo: '',
         ghToken: ''
       };
@@ -547,8 +572,75 @@
       } catch {}
     }
 
+    // Dữ liệu gốc + phần người dùng tự sửa (placeEdits) + ảnh người dùng chọn.
+    // Phần sửa để riêng nên đồng bộ từ Google Maps không ghi đè.
     function getAllPlaces() {
-      return [...basePlaces, ...(userState.customPlaces || [])];
+      return [...basePlaces, ...userState.customPlaces].map(p => {
+        const edit = userState.placeEdits[p.id];
+        const photo = userPhotos.get(p.id);
+        return edit || photo ? { ...p, ...edit, ...(photo && { img: photo.url }) } : p;
+      });
+    }
+
+    // Ảnh lưu trong IndexedDB vì localStorage chỉ chứa được khoảng 5MB
+    const userPhotos = new Map(); // id -> { dataUrl, url }
+    const PHOTO_MAX_PX = 960;
+
+    function photoStore(mode, run) {
+      return new Promise((resolve, reject) => {
+        const open = indexedDB.open('dalat_notebook_photos', 1);
+        open.onupgradeneeded = () => open.result.createObjectStore('photos');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const db = open.result;
+          const tx = db.transaction('photos', mode);
+          const result = run(tx.objectStore('photos'));
+          tx.oncomplete = () => { db.close(); resolve(result); };
+          tx.onerror = tx.onabort = () => { db.close(); reject(tx.error); };
+        };
+      });
+    }
+
+    function rememberPhoto(id, dataUrl) {
+      const old = userPhotos.get(id);
+      if (old) URL.revokeObjectURL(old.url);
+      if (!dataUrl) return userPhotos.delete(id);
+      const bytes = Uint8Array.from(atob(dataUrl.split(',')[1]), ch => ch.charCodeAt(0));
+      userPhotos.set(id, { dataUrl, url: URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' })) });
+    }
+
+    async function savePhoto(id, dataUrl) {
+      await photoStore('readwrite', store => (dataUrl ? store.put(dataUrl, id) : store.delete(id)));
+      rememberPhoto(id, dataUrl);
+    }
+
+    async function loadPhotos() {
+      await photoStore('readonly', store => {
+        store.openCursor().onsuccess = (e) => {
+          const cursor = e.target.result;
+          if (!cursor) return;
+          rememberPhoto(cursor.key, cursor.value);
+          cursor.continue();
+        };
+      });
+    }
+
+    // Thu nhỏ ảnh trước khi lưu để nhẹ máy
+    async function shrinkPhoto(file) {
+      const url = URL.createObjectURL(file);
+      try {
+        const img = new Image();
+        img.src = url;
+        await img.decode();
+        const scale = Math.min(1, PHOTO_MAX_PX / Math.max(img.naturalWidth, img.naturalHeight));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.naturalWidth * scale);
+        canvas.height = Math.round(img.naturalHeight * scale);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        return canvas.toDataURL('image/jpeg', 0.8);
+      } finally {
+        URL.revokeObjectURL(url);
+      }
     }
 
     function getPlaceUserNote(p) {
@@ -619,6 +711,10 @@
       const cur = dt.getHours() * 60 + dt.getMinutes();
       const openM = toMinutes(p.open);
       const closeM = toMinutes(p.close);
+      // Quán mở qua đêm, ví dụ 18:00–02:00
+      if (closeM < openM && (cur >= openM || cur <= closeM)) {
+        return { code: 'open', label: `Đang mở · ${p.open}–${p.close}`, bg: '#E4F0EA', color: '#133C2E' };
+      }
       if (cur < openM) {
         return { code: 'upcoming', label: `Chưa tới giờ · Mở ${p.open}`, bg: '#FEF4DB', color: '#9A5B00' };
       }
@@ -925,6 +1021,7 @@
       const p = userState.customPlaces.find(x => x.id === placeId);
       userState.customPlaces = userState.customPlaces.filter(x => x.id !== placeId);
       ['notes', 'myRatings', 'visitStatus', 'tripDay'].forEach(k => delete userState[k][placeId]);
+      savePhoto(placeId, null).catch(() => {});
       persistUserState();
       closeNoteModal();
       if (ui.activeTab === 'map') initOrRefreshMap();
@@ -952,7 +1049,7 @@
       document.getElementById('note-modal-title').textContent = p.name;
       document.getElementById('note-textarea').value = getPlaceUserNote(p);
       document.getElementById('my-rating-select').value = userState.myRatings[id] || '';
-      document.getElementById('custom-place-actions').classList.toggle('hidden', !id.startsWith('custom-'));
+      document.getElementById('delete-custom-place').classList.toggle('hidden', !id.startsWith('custom-'));
       document.getElementById('note-modal').classList.remove('hidden');
     }
 
@@ -981,27 +1078,93 @@
     function closeAddPlaceModal() {
       document.getElementById('add-modal').classList.add('hidden');
     }
+    function setField(id, value) {
+      document.getElementById(id).value = value ?? '';
+    }
+    function setAlwaysOpen(on) {
+      document.getElementById('new-always').checked = on;
+      syncHourInputs();
+    }
+    function syncHourInputs() {
+      const always = document.getElementById('new-always').checked;
+      ['new-open', 'new-close'].forEach(id => {
+        const el = document.getElementById(id);
+        el.disabled = always;
+        el.style.opacity = always ? 0.45 : 1;
+      });
+    }
+
+    // ui.photoDraft: undefined = không đổi, null = bỏ ảnh, chuỗi = ảnh mới chọn
+    function showPhotoDraft(src, canClear) {
+      const box = document.getElementById('new-photo-preview');
+      box.classList.toggle('hidden', !src);
+      box.style.backgroundImage = src ? `url("${src}")` : '';
+      document.getElementById('new-photo-label').textContent = src ? 'Đổi ảnh' : 'Chọn ảnh từ điện thoại';
+      document.getElementById('new-photo-clear').classList.toggle('hidden', !canClear);
+    }
+    async function pickPhoto(event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file) return;
+      try {
+        ui.photoDraft = await shrinkPhoto(file);
+        showPhotoDraft(ui.photoDraft, true);
+      } catch {
+        showToast('Không đọc được ảnh này. Thử ảnh JPG hoặc PNG.');
+      }
+    }
+    function clearPickedPhoto() {
+      ui.photoDraft = null;
+      const original = basePlaces.find(x => x.id === ui.editingPlaceId)?.img;
+      showPhotoDraft(original, false);
+    }
+
     function resetPlaceForm() {
       ui.editingPlaceId = null;
+      ui.photoDraft = undefined;
       document.getElementById('add-modal-title').textContent = 'Thêm địa điểm mới';
-      ['new-name', 'new-area', 'new-maps', 'new-note'].forEach(id => { document.getElementById(id).value = ''; });
-      document.getElementById('new-cat').value = 'food';
-      document.getElementById('new-open').value = '07:30';
-      document.getElementById('new-close').value = '21:30';
+      ['new-name', 'new-area', 'new-maps', 'new-note', 'new-rating'].forEach(id => setField(id, ''));
+      setField('new-cat', 'food');
+      setField('new-open', '07:30');
+      setField('new-close', '21:30');
+      setAlwaysOpen(false);
+      showPhotoDraft('', false);
+      document.getElementById('new-location').classList.remove('hidden');
+      document.getElementById('restore-place').classList.add('hidden');
     }
     function openEditPlaceModal(id) {
-      const p = userState.customPlaces.find(x => x.id === id);
+      const p = getAllPlaces().find(x => x.id === id);
+      const isCustom = id.startsWith('custom-');
       closeNoteModal();
+      resetPlaceForm();
       ui.editingPlaceId = id;
-      document.getElementById('add-modal-title').textContent = 'Sửa địa điểm';
-      document.getElementById('new-name').value = p.name;
-      document.getElementById('new-cat').value = p.category;
-      document.getElementById('new-area').value = p.area;
-      document.getElementById('new-open').value = p.open;
-      document.getElementById('new-close').value = p.close;
-      document.getElementById('new-maps').value = p.mapsInput || (hasCoords(p) ? `${p.lat}, ${p.lng}` : '');
-      document.getElementById('new-note').value = getPlaceUserNote(p);
+      document.getElementById('add-modal-title').textContent = 'Sửa thông tin quán';
+      setField('new-name', p.name);
+      setField('new-cat', p.category);
+      setField('new-area', p.area);
+      setField('new-open', p.open);
+      setField('new-close', p.close);
+      setField('new-rating', p.rating ? String(p.rating).replace('.', ',') : '');
+      setAlwaysOpen(Boolean(p.alwaysOpen));
+      setField('new-note', getPlaceUserNote(p));
+      if (isCustom) setField('new-maps', p.mapsInput || (hasCoords(p) ? `${p.lat}, ${p.lng}` : ''));
+      showPhotoDraft(p.img, userPhotos.has(id));
+      // Quán lấy từ Google Maps đã có sẵn vị trí nên không cần ô này
+      document.getElementById('new-location').classList.toggle('hidden', !isCustom);
+      document.getElementById('restore-place').classList.toggle('hidden', isCustom || !(userState.placeEdits[id] || userPhotos.has(id)));
       document.getElementById('add-modal').classList.remove('hidden');
+    }
+
+    async function restorePlace() {
+      const id = ui.editingPlaceId;
+      delete userState.placeEdits[id];
+      persistUserState();
+      await savePhoto(id, null).catch(() => {});
+      closeAddPlaceModal();
+      resetPlaceForm();
+      if (ui.activeTab === 'map') initOrRefreshMap();
+      showToast('Đã khôi phục thông tin gốc');
+      render();
     }
 
     // Đọc tọa độ từ ô nhập: "11.94, 108.44" hoặc link Google Maps đầy đủ.
@@ -1021,62 +1184,97 @@
       }, () => showToast('Không lấy được GPS hiện tại'));
     }
 
-    function saveNewPlace() {
-      const name = document.getElementById('new-name').value.trim();
+    // Số sao: để trống = chưa có; nhận cả "4,6" và "4.6". Trả về undefined nếu nhập sai.
+    function parseRating(text) {
+      if (!text) return null;
+      const n = Number(text.replace(',', '.'));
+      return n >= 1 && n <= 5 ? Math.round(n * 10) / 10 : undefined;
+    }
+
+    async function saveNewPlace() {
+      const val = id => document.getElementById(id).value.trim();
+      const name = val('new-name');
       if (!name) return showToast('Vui lòng nhập tên địa điểm');
-      const cat = document.getElementById('new-cat').value;
-      const area = document.getElementById('new-area').value.trim() || 'TP. Đà Lạt';
-      const open = document.getElementById('new-open').value || '07:30';
-      const close = document.getElementById('new-close').value || '21:30';
-      const mapsInput = document.getElementById('new-maps').value.trim();
-      const note = document.getElementById('new-note').value.trim();
+      const rating = parseRating(val('new-rating'));
+      if (rating === undefined) return showToast('Số sao phải từ 1 đến 5, ví dụ 4,6');
+      const alwaysOpen = document.getElementById('new-always').checked;
+      const open = val('new-open') || null;
+      const close = val('new-close') || null;
+      if (!alwaysOpen && Boolean(open) !== Boolean(close)) return showToast('Nhập cả giờ mở và giờ đóng, hoặc để trống cả hai');
 
-      const coords = parseCoords(mapsInput);
-      const editing = userState.customPlaces.find(x => x.id === ui.editingPlaceId);
+      const id = ui.editingPlaceId || 'custom-' + Date.now();
+      const note = val('new-note');
+      const form = { name, category: val('new-cat'), area: val('new-area') || 'TP. Đà Lạt', rating, alwaysOpen, open, close };
+      const base = basePlaces.find(x => x.id === id);
+      let done;
 
-      const newPlace = {
-        id: editing?.id || 'custom-' + Date.now(),
-        num: editing?.num || 900 + userState.customPlaces.length + 1,
-        name,
-        category: cat,
-        lat: coords ? coords.lat : null,
-        lng: coords ? coords.lng : null,
-        mapsInput,
-        area,
-        nearbyArea: false,
-        rating: null,
-        reviews: 0,
-        status: 'active',
-        alwaysOpen: cat === 'stay',
-        open,
-        close,
-        closedDays: [],
-        hoursText: cat === 'stay' ? 'Nhận phòng 14:00' : `${open} – ${close}`,
-        tags: [],
-        summary: {
-          pros: 'Địa điểm bạn tự thêm trực tiếp trên điện thoại.',
-          tip: 'Mở Google Maps kiểm tra đường đi thực tế.'
-        },
-        originalNote: note,
-        img: '',
-        mapsUrl: mapsInput.startsWith('http') ? mapsInput : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name + ' Đà Lạt')}`
-      };
-      userState.customPlaces = editing
-        ? userState.customPlaces.map(x => (x.id === editing.id ? newPlace : x))
-        : [newPlace, ...userState.customPlaces];
-      if (editing) userState.notes[editing.id] = note;
+      if (base) {
+        // Chỉ lưu những mục khác với dữ liệu gốc
+        const edit = Object.fromEntries(Object.entries(form).filter(([k, v]) => v !== (base[k] ?? null)));
+        if ('alwaysOpen' in edit || 'open' in edit || 'close' in edit) edit.hoursText = hoursTextFor(form);
+        if ('rating' in edit) edit.reviews = 0;
+        if (Object.keys(edit).length) userState.placeEdits[id] = edit;
+        else delete userState.placeEdits[id];
+        if (note !== (userState.notes[id] ?? base.originalNote ?? '')) userState.notes[id] = note;
+        done = `Đã sửa "${name}"`;
+      } else {
+        const editing = userState.customPlaces.find(x => x.id === id);
+        const mapsInput = val('new-maps');
+        const coords = parseCoords(mapsInput);
+        const newPlace = {
+          id,
+          num: editing?.num || 900 + userState.customPlaces.length + 1,
+          ...form,
+          lat: coords ? coords.lat : null,
+          lng: coords ? coords.lng : null,
+          mapsInput,
+          nearbyArea: false,
+          reviews: 0,
+          status: 'active',
+          closedDays: [],
+          hoursText: hoursTextFor(form),
+          tags: [],
+          summary: {
+            pros: 'Địa điểm bạn tự thêm trực tiếp trên điện thoại.',
+            tip: 'Mở Google Maps kiểm tra đường đi thực tế.'
+          },
+          originalNote: note,
+          img: '',
+          mapsUrl: mapsInput.startsWith('http') ? mapsInput : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name + ' Đà Lạt')}`
+        };
+        userState.customPlaces = editing
+          ? userState.customPlaces.map(x => (x.id === id ? newPlace : x))
+          : [newPlace, ...userState.customPlaces];
+        if (editing) userState.notes[id] = note;
+        done = editing ? `Đã sửa "${name}"` : `Đã thêm "${name}" vào sổ tay!`;
+        if (!coords) done += ' Chưa có tọa độ nên chưa hiện trên bản đồ.';
+      }
       persistUserState();
+
+      if (ui.photoDraft !== undefined) {
+        try {
+          await savePhoto(id, ui.photoDraft);
+          navigator.storage?.persist?.(); // Xin trình duyệt đừng tự dọn ảnh
+        } catch {
+          done = 'Đã lưu thông tin, nhưng máy không đủ chỗ để lưu ảnh.';
+        }
+      }
       closeAddPlaceModal();
       resetPlaceForm();
-      const done = editing ? `Đã sửa "${name}"` : `Đã thêm "${name}" vào sổ tay!`;
-      showToast(coords ? done : `${done} Chưa có tọa độ nên chưa hiện trên bản đồ.`);
+      showToast(done);
       if (ui.activeTab === 'map') initOrRefreshMap();
       render();
     }
 
+    function hoursTextFor({ alwaysOpen, open, close }) {
+      if (alwaysOpen) return 'Mở cả ngày';
+      return open && close ? `${open} – ${close}` : 'Chưa rõ giờ';
+    }
+
     function exportBackup() {
+      const photos = Object.fromEntries([...userPhotos].map(([id, p]) => [id, p.dataUrl]));
       const { ghToken, ...shareable } = userState; // Không bao giờ ghi token vào file sao lưu
-      const blob = new Blob([JSON.stringify(shareable, null, 2)], { type: 'application/json' });
+      const blob = new Blob([JSON.stringify({ ...shareable, photos }, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -1090,13 +1288,14 @@
       const file = event.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = async () => {
         try {
-          const parsed = JSON.parse(reader.result);
-          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('invalid');
+          const { photos, ...parsed } = JSON.parse(reader.result);
+          if (!parsed.notes || !parsed.tripDay) throw new Error('invalid');
           userState = { ...userState, ...parsed, ghToken: userState.ghToken };
           document.getElementById('gh-repo').value = userState.ghRepo;
           persistUserState();
+          for (const [id, dataUrl] of Object.entries(photos || {})) await savePhoto(id, dataUrl);
           computeTripDays();
           render();
           showToast('Đã khôi phục sổ tay thành công!');
@@ -1208,12 +1407,18 @@
                   <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold shadow-sm" style="background-color: var(--marigold-soft); color: var(--marigold);">
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                     <span>${p.rating.toFixed(1)}</span>
-                    <span class="font-normal text-[10px] opacity-80">(${p.reviews.toLocaleString('vi-VN')})</span>
+                    ${p.reviews ? `<span class="font-normal text-[10px] opacity-80">(${p.reviews.toLocaleString('vi-VN')})</span>` : ''}
                   </div>
                 ` : `<span class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-white/90 text-slate-800">Ghim</span>`}
               </div>
               <div class="absolute bottom-0 left-3.5 right-3.5 flex items-end justify-between gap-2" style="color: var(--ink-primary);">
-                <h3 class="font-journal text-base font-bold leading-snug truncate">${escapeHtml(p.name)}</h3>
+                <div class="flex items-center min-w-0">
+                  <h3 class="font-journal text-base font-bold leading-snug truncate">${escapeHtml(p.name)}</h3>
+                  <button type="button" onclick="openEditPlaceModal('${p.id}')" aria-label="Sửa thông tin ${escapeHtml(p.name)}"
+                    class="tap-btn -my-2.5 shrink-0 inline-flex items-center justify-center" style="color: var(--ink-secondary);">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                  </button>
+                </div>
                 ${distKm !== null ? `<span class="shrink-0 px-2 py-0.5 rounded-md text-[11px] font-bold" style="background-color: var(--pine-soft); color: var(--pine-deep);">${distKm.toFixed(1)} km</span>` : ''}
               </div>
             </div>
@@ -1527,8 +1732,10 @@
 
     document.getElementById('gh-repo').value = userState.ghRepo || guessRepo();
     document.getElementById('gh-token').value = userState.ghToken || '';
+    document.getElementById('app-version').textContent = `Đà Lạt Notebook · Phiên bản ${APP_VERSION}`;
     computeTripDays();
     switchTab('explore');
+    loadPhotos().then(render).catch(() => {});
     loadPlacesData().catch(() => {
       document.getElementById('header-meta').textContent = 'Chưa tải được dữ liệu';
       document.getElementById('result-count').textContent = 'Kiểm tra mạng rồi bấm nút làm mới ở góc trên.';

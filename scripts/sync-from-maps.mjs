@@ -57,6 +57,11 @@ async function run() {
   if (!Array.isArray(items) || !items.length) throw new Error('Google Maps trả về danh sách trống hoặc sai định dạng');
   console.log('Fetched total items from Google Maps:', items.length);
 
+  // it[9] = [giây, nano]: lúc bạn lưu quán vào danh sách
+  const savedAt = (it) => (Number.isFinite(it[9]?.[0]) ? new Date(it[9][0] * 1000).toISOString() : '');
+  const newest = [...items].sort((a, b) => savedAt(b).localeCompare(savedAt(a))).slice(0, 3);
+  console.log('Lưu gần nhất:', newest.map((it) => `${it[2]} (${savedAt(it)})`).join('; '));
+
   let added = 0;
   const maxNum = existing.places.reduce((m, p) => Math.max(m, p.num || 0), 0);
   let nextNum = maxNum + 1;
@@ -77,6 +82,7 @@ async function run() {
     const found = (cid && existingByKey.get(cid)) || existingByKey.get(key) || existingByKey.get(name.toLowerCase());
     if (found) {
       if (note && !found.originalNote) found.originalNote = note;
+      if (savedAt(it)) found.addedAt = savedAt(it);
       continue;
     }
 
@@ -110,6 +116,7 @@ async function run() {
       originalNote: note,
       img: '',
       mapsUrl: `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`,
+      addedAt: savedAt(it) || new Date().toISOString(),
       ...(cid && { cid })
     });
     console.log('Thêm:', name);

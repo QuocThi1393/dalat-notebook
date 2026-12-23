@@ -2,11 +2,11 @@
   "meta": {
     "title": "Đà Lạt Notebook",
     "sourceUrl": "https://maps.app.goo.gl/pYQRpzhp3ZhPBeAY8",
-    "totalRawList": 239,
+    "totalRawList": 240,
     "dalatTotal": 115,
     "activeCount": 100,
     "closedCount": 15,
-    "updatedAt": "2026-12-22T06:43:40.571Z",
+    "updatedAt": "2026-12-23T02:00:09.232Z",
     "lastCheckedAt": "2026-12-22T04:31:55.184Z"
   },
   "places": [
@@ -3809,7 +3809,7 @@
       "originalNote": "",
       "img": "",
       "mapsUrl": "https://www.google.com/maps/search/?api=1&query=11.978588,108.458232",
-      "addedAt": "2026-12-22T06:41:19.000Z",
+      "addedAt": "2026-12-22T06:45:44.000Z",
       "cid": "11903401323082209375"
     }
   ]
